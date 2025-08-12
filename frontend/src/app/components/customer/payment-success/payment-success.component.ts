@@ -26,38 +26,38 @@ import { InvoiceData } from '../../../models/payment.model';
     <app-navbar type="customer" theme="customer"></app-navbar>
 
     <div class="success-container">
-      <mat-card class="success-card">
-        <div class="success-icon">
-          <mat-icon>check_circle</mat-icon>
-        </div>
-        
-        <mat-card-header>
-          <mat-card-title>Payment Successful!</mat-card-title>
-          <mat-card-subtitle>Your booking has been confirmed</mat-card-subtitle>
-        </mat-card-header>
+        <mat-card class="success-card">
+          <div class="success-icon">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+          
+          <mat-card-header>
+            <mat-card-title>Payment Successful!</mat-card-title>
+            <mat-card-subtitle>Your booking has been confirmed</mat-card-subtitle>
+          </mat-card-header>
 
-        <mat-card-content>
+          <mat-card-content>
           <!-- Basic Payment Info -->
-          <div class="payment-details">
+            <div class="payment-details">
             <h3>
               <mat-icon>payment</mat-icon>
               Payment Information
             </h3>
-            <div class="detail-grid">
-              <div class="detail-item">
+              <div class="detail-grid">
+                <div class="detail-item">
                 <strong>Payment ID:</strong> {{ paymentId }}
-              </div>
-              <div class="detail-item">
+                </div>
+                <div class="detail-item">
                 <strong>Transaction ID:</strong> {{ transactionId }}
-              </div>
-              <div class="detail-item">
+                </div>
+                <div class="detail-item">
                 <strong>Amount Paid:</strong> ₹{{ amount | number:'1.2-2' }}
-              </div>
-              <div class="detail-item">
+                </div>
+                <div class="detail-item">
                 <strong>Booking ID:</strong> {{ bookingId }}
+                </div>
               </div>
             </div>
-          </div>
 
           <!-- Invoice Details -->
           <div class="invoice-details" *ngIf="invoiceData">
@@ -125,9 +125,9 @@ import { InvoiceData } from '../../../models/payment.model';
                 <div class="detail-item">
                   <strong>Transaction ID:</strong> {{ invoiceData?.transactionId || 'N/A' }}
                 </div>
+                </div>
               </div>
             </div>
-          </div>
 
           <!-- Loading State -->
           <div class="loading-state" *ngIf="isLoadingInvoice">
@@ -139,21 +139,21 @@ import { InvoiceData } from '../../../models/payment.model';
           <div class="error-state" *ngIf="invoiceError">
             <mat-icon>error</mat-icon>
             <p>{{ invoiceError }}</p>
-          </div>
-        </mat-card-content>
+            </div>
+          </mat-card-content>
 
-        <mat-card-actions>
+          <mat-card-actions>
           <button mat-raised-button color="primary" (click)="downloadInvoice()" [disabled]="!invoiceData || isDownloading">
-            <mat-icon>download</mat-icon>
+              <mat-icon>download</mat-icon>
             {{ isDownloading ? 'Downloading...' : 'Download Invoice' }}
             <mat-spinner diameter="20" *ngIf="isDownloading"></mat-spinner>
           </button>
           <button mat-stroked-button (click)="goToDashboard()" class="dashboard-btn">
             <mat-icon>dashboard</mat-icon>
             Go to Dashboard
-          </button>
-        </mat-card-actions>
-      </mat-card>
+            </button>
+          </mat-card-actions>
+        </mat-card>
     </div>
   `,
   styles: [`
@@ -748,7 +748,7 @@ export class PaymentSuccessComponent implements OnInit {
       this.invoiceError = 'No booking details available';
       return;
     }
-
+    
     this.invoiceData = {
       bookingId: this.bookingDetails.bookingId || 'N/A',
       paymentId: this.paymentId || 'N/A',
@@ -842,13 +842,13 @@ export class PaymentSuccessComponent implements OnInit {
     }
 
     return `
-      <!DOCTYPE html>
-      <html lang="en">
-      <head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>Invoice - ${this.invoiceData.invoiceNumber}</title>
-          <style>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice - ${this.invoiceData.invoiceNumber}</title>
+    <style>
               body { font-family: Arial, sans-serif; margin: 40px; }
               .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px; }
               .invoice-info { margin-bottom: 30px; }
@@ -857,90 +857,90 @@ export class PaymentSuccessComponent implements OnInit {
               .detail-row { display: flex; justify-content: space-between; margin: 8px 0; }
               .total { font-weight: bold; font-size: 1.2em; color: #333; }
               .footer { margin-top: 40px; text-align: center; color: #666; }
-          </style>
-      </head>
-      <body>
-          <div class="header">
+    </style>
+</head>
+<body>
+        <div class="header">
               <h1>Courier Service Invoice</h1>
-              <p>Invoice Number: ${this.invoiceData.invoiceNumber}</p>
-          </div>
+            <p>Invoice Number: ${this.invoiceData.invoiceNumber}</p>
+        </div>
 
           <div class="invoice-info">
               <div class="detail-row">
                   <strong>Booking ID:</strong> <span>${this.invoiceData.bookingId}</span>
-              </div>
+                </div>
               <div class="detail-row">
                   <strong>Payment ID:</strong> <span>${this.invoiceData.paymentId}</span>
-              </div>
+                </div>
               <div class="detail-row">
                   <strong>Transaction ID:</strong> <span>${this.invoiceData.transactionId}</span>
-              </div>
-          </div>
+            </div>
+        </div>
 
-          <div class="section">
+        <div class="section">
               <h3>Customer Information</h3>
               <div class="detail-row">
                   <strong>Name:</strong> <span>${this.invoiceData.receiverName}</span>
-              </div>
+                </div>
               <div class="detail-row">
                   <strong>Address:</strong> <span>${this.invoiceData.receiverAddress}</span>
-              </div>
+                </div>
               <div class="detail-row">
                   <strong>PIN Code:</strong> <span>${this.invoiceData.receiverPin}</span>
-              </div>
+                </div>
               <div class="detail-row">
                   <strong>Mobile:</strong> <span>${this.invoiceData.receiverMobile}</span>
-              </div>
-          </div>
+            </div>
+        </div>
 
-          <div class="section">
-              <h3>Parcel Information</h3>
+        <div class="section">
+            <h3>Parcel Information</h3>
               <div class="detail-row">
                   <strong>Weight:</strong> <span>${this.invoiceData.parcelWeight}g</span>
-              </div>
+                </div>
               <div class="detail-row">
                   <strong>Contents:</strong> <span>${this.invoiceData.parcelContents}</span>
-              </div>
+                </div>
               <div class="detail-row">
                   <strong>Delivery Type:</strong> <span>${this.invoiceData.deliveryType}</span>
-              </div>
+                </div>
               <div class="detail-row">
                   <strong>Packing Preference:</strong> <span>${this.invoiceData.packingPreference}</span>
-              </div>
-          </div>
+            </div>
+        </div>
 
-          <div class="section">
-              <h3>Timing Information</h3>
+        <div class="section">
+            <h3>Timing Information</h3>
               <div class="detail-row">
                   <strong>Pickup Time:</strong> <span>${this.invoiceData.pickupTime ? new Date(this.invoiceData.pickupTime).toLocaleString() : 'Scheduled'}</span>
-              </div>
+                </div>
               <div class="detail-row">
                   <strong>Drop-off Time:</strong> <span>${this.invoiceData.dropoffTime ? new Date(this.invoiceData.dropoffTime).toLocaleString() : 'Scheduled'}</span>
-              </div>
+                </div>
               <div class="detail-row">
                   <strong>Payment Time:</strong> <span>${this.invoiceData.paymentTime ? new Date(this.invoiceData.paymentTime).toLocaleString() : this.transactionDate.toLocaleString()}</span>
-              </div>
-          </div>
+            </div>
+        </div>
 
-          <div class="section">
+        <div class="section">
               <h3>Payment Information</h3>
               <div class="detail-row">
                   <strong>Service Cost:</strong> <span class="total">₹${this.invoiceData.serviceCost}</span>
-              </div>
+                </div>
               <div class="detail-row">
                   <strong>Payment Type:</strong> <span>Credit/Debit Card</span>
-              </div>
+                </div>
               <div class="detail-row">
                   <strong>Status:</strong> <span>PAID</span>
-              </div>
-          </div>
+            </div>
+        </div>
 
           <div class="footer">
               <p>Thank you for choosing our courier service!</p>
               <p>Generated on: ${new Date().toLocaleString()}</p>
-          </div>
-      </body>
-      </html>
+    </div>
+</body>
+</html>
     `;
   }
 } 

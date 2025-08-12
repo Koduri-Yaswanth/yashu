@@ -488,7 +488,7 @@ export class CancelBookingComponent implements OnInit {
 
       console.log('Officer token found, proceeding with cancellation');
 
-              if (confirm('Are you sure you want to cancel this booking? This action cannot be undone.')) {
+      if (confirm('Are you sure you want to cancel this booking? This action cannot be undone.')) {
         this.isLoading = true;
         this.cancelResult = null;
         
