@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -48,31 +48,28 @@ import { NavbarComponent } from '../../shared/navbar.component';
             <div class="form-row">
               <div class="form-field-container">
                 <label class="field-label">Select Role</label>
-                <mat-form-field appearance="outline" class="form-field">
-                  <mat-select formControlName="role">
+                <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('role')">
+                  <mat-select formControlName="role" (blur)="onFieldBlur('role')">
                     <mat-option value="CUSTOMER">Customer</mat-option>
                     <mat-option value="OFFICER">Officer</mat-option>
                   </mat-select>
-                  <mat-error *ngIf="registerForm.get('role')?.hasError('required')">
-                    Please select a role
-                  </mat-error>
                 </mat-form-field>
+                <div class="error-message" *ngIf="hasFieldError('role')">
+                  {{ getFieldErrorMessage('role') }}
+                </div>
               </div>
             </div>
 
-            <!-- Name -->
+            <!-- Customer Name -->
             <div class="form-row">
               <div class="form-field-container">
-                <label class="field-label">{{ getRoleTitle() }} Name</label>
-                <mat-form-field appearance="outline" class="form-field">
-                  <input matInput formControlName="customerName">
-                  <mat-error *ngIf="registerForm.get('customerName')?.hasError('required')">
-                    Name is required
-                  </mat-error>
-                  <mat-error *ngIf="registerForm.get('customerName')?.hasError('minlength')">
-                    Name must be at least 2 characters
-                  </mat-error>
+                <label class="field-label">Customer Name</label>
+                <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('customerName')">
+                  <input matInput formControlName="customerName" placeholder="Enter your full name" (blur)="onFieldBlur('customerName')">
                 </mat-form-field>
+                <div class="error-message" *ngIf="hasFieldError('customerName')">
+                  {{ getFieldErrorMessage('customerName') }}
+                </div>
               </div>
             </div>
 
@@ -80,21 +77,12 @@ import { NavbarComponent } from '../../shared/navbar.component';
             <div class="form-row">
               <div class="form-field-container">
                 <label class="field-label">Email</label>
-                <mat-form-field appearance="outline" class="form-field">
-                  <input matInput formControlName="email" type="email">
-                  <mat-error *ngIf="registerForm.get('email')?.hasError('required')">
-                    Email is required
-                  </mat-error>
-                  <mat-error *ngIf="registerForm.get('email')?.hasError('email') || registerForm.get('email')?.hasError('invalidEmailFormat')">
-                    Please enter a valid email format (e.g., user&#64;example.com)
-                  </mat-error>
-                  <mat-error *ngIf="registerForm.get('email')?.hasError('invalidEmailDomain')">
-                    Please enter a valid email domain
-                  </mat-error>
-                  <mat-error *ngIf="registerForm.get('email')?.hasError('emailExists')">
-                    This email is already registered. Please use a different email.
-                  </mat-error>
+                <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('email')">
+                  <input matInput formControlName="email" type="email" placeholder="Enter your email address" (blur)="onFieldBlur('email')">
                 </mat-form-field>
+                <div class="error-message" *ngIf="hasFieldError('email')">
+                  {{ getFieldErrorMessage('email') }}
+                </div>
               </div>
             </div>
 
@@ -102,31 +90,22 @@ import { NavbarComponent } from '../../shared/navbar.component';
             <div class="form-row">
               <div class="form-field-container">
                 <label class="field-label">Country Code</label>
-                <mat-form-field appearance="outline" class="country-code">
-                  <input matInput formControlName="countryCode">
-                  <mat-error *ngIf="registerForm.get('countryCode')?.hasError('required')">
-                    Country code is required
-                  </mat-error>
+                <mat-form-field appearance="outline" class="country-code" [class.mat-form-field-invalid]="hasFieldError('countryCode')">
+                  <input matInput formControlName="countryCode" placeholder="+91" (blur)="onFieldBlur('countryCode')">
                 </mat-form-field>
+                <div class="error-message" *ngIf="hasFieldError('countryCode')">
+                  {{ getFieldErrorMessage('countryCode') }}
+                </div>
               </div>
 
               <div class="form-field-container">
                 <label class="field-label">Mobile Number</label>
-                <mat-form-field appearance="outline" class="mobile-number">
-                  <input matInput formControlName="mobileNumber">
-                  <mat-error *ngIf="registerForm.get('mobileNumber')?.hasError('required')">
-                    Mobile number is required
-                  </mat-error>
-                  <mat-error *ngIf="registerForm.get('mobileNumber')?.hasError('pattern')">
-                    Mobile number must be 10 digits starting with 6-9
-                  </mat-error>
-                  <mat-error *ngIf="registerForm.get('mobileNumber')?.hasError('minlength')">
-                    Mobile number must be 10 digits
-                  </mat-error>
-                  <mat-error *ngIf="registerForm.get('mobileNumber')?.hasError('maxlength')">
-                    Mobile number must be 10 digits
-                  </mat-error>
+                <mat-form-field appearance="outline" class="mobile-number" [class.mat-form-field-invalid]="hasFieldError('mobileNumber')">
+                  <input matInput formControlName="mobileNumber" placeholder="Enter 10-digit mobile number" (blur)="onFieldBlur('mobileNumber')">
                 </mat-form-field>
+                <div class="error-message" *ngIf="hasFieldError('mobileNumber')">
+                  {{ getFieldErrorMessage('mobileNumber') }}
+                </div>
               </div>
             </div>
 
@@ -134,15 +113,13 @@ import { NavbarComponent } from '../../shared/navbar.component';
             <div class="form-row">
               <div class="form-field-container">
                 <label class="field-label">Address</label>
-                <mat-form-field appearance="outline" class="form-field">
-                  <textarea matInput formControlName="address" rows="3"></textarea>
-                  <mat-error *ngIf="registerForm.get('address')?.hasError('required')">
-                    Address is required
-                  </mat-error>
-                  <mat-error *ngIf="registerForm.get('address')?.hasError('minlength')">
-                    Address must be at least 10 characters
-                  </mat-error>
+                <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('address')">
+                  <textarea matInput formControlName="address" rows="3" placeholder="Enter your complete address" (blur)="onFieldBlur('address')"></textarea>
+                  <mat-hint align="end">{{ registerForm.get('address')?.value?.length || 0 }}/10 characters</mat-hint>
                 </mat-form-field>
+                <div class="error-message" *ngIf="hasFieldError('address')">
+                  {{ getFieldErrorMessage('address') }}
+                </div>
               </div>
             </div>
 
@@ -150,16 +127,16 @@ import { NavbarComponent } from '../../shared/navbar.component';
             <div class="form-row">
               <div class="form-field-container">
                 <label class="field-label">Get Updates Via</label>
-                <mat-form-field appearance="outline" class="form-field">
-                  <mat-select formControlName="getUpdatesVia">
+                <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('getUpdatesVia')">
+                  <mat-select formControlName="getUpdatesVia" (blur)="onFieldBlur('getUpdatesVia')">
                     <mat-option value="EMAIL">Email</mat-option>
                     <mat-option value="SMS">SMS</mat-option>
                     <mat-option value="BOTH">Both</mat-option>
                   </mat-select>
-                  <mat-error *ngIf="registerForm.get('getUpdatesVia')?.hasError('required')">
-                    Please select how you want to receive updates
-                  </mat-error>
                 </mat-form-field>
+                <div class="error-message" *ngIf="hasFieldError('getUpdatesVia')">
+                  {{ getFieldErrorMessage('getUpdatesVia') }}
+                </div>
               </div>
             </div>
 
@@ -167,24 +144,20 @@ import { NavbarComponent } from '../../shared/navbar.component';
             <div class="form-row">
               <div class="form-field-container">
                 <label class="field-label">Password</label>
-                <mat-form-field appearance="outline" class="form-field">
+                <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('password')">
                   <input matInput [type]="showPassword ? 'text' : 'password'" 
                          formControlName="password"
-                         (input)="checkPasswordMatch()">
+                         (input)="checkPasswordMatch()" 
+                         (blur)="onFieldBlur('password')"
+                         placeholder="Enter your password">
                   <button mat-icon-button matSuffix (click)="togglePasswordVisibility()" 
                           [attr.aria-label]="'Hide password'" [attr.aria-pressed]="showPassword">
                     <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
                   </button>
-                  <mat-error *ngIf="registerForm.get('password')?.hasError('required')">
-                    Password is required
-                  </mat-error>
-                  <mat-error *ngIf="registerForm.get('password')?.hasError('minlength')">
-                    Password must be at least 6 characters
-                  </mat-error>
-                  <mat-error *ngIf="registerForm.get('password')?.hasError('pattern')">
-                    Password must contain uppercase, lowercase, number, and special character
-                  </mat-error>
                 </mat-form-field>
+                <div class="error-message" *ngIf="hasFieldError('password')">
+                  {{ getFieldErrorMessage('password') }}
+                </div>
               </div>
             </div>
 
@@ -192,21 +165,20 @@ import { NavbarComponent } from '../../shared/navbar.component';
             <div class="form-row">
               <div class="form-field-container">
                 <label class="field-label">Confirm Password</label>
-                <mat-form-field appearance="outline" class="form-field">
+                <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('confirmPassword')">
                   <input matInput [type]="showConfirmPassword ? 'text' : 'password'" 
                          formControlName="confirmPassword"
-                         (input)="checkPasswordMatch()">
+                         (input)="checkPasswordMatch()" 
+                         (blur)="onFieldBlur('confirmPassword')"
+                         placeholder="Confirm your password">
                   <button mat-icon-button matSuffix (click)="toggleConfirmPasswordVisibility()" 
-                          [attr.aria-label]="'Hide confirm password'" [attr.aria-pressed]="showConfirmPassword">
+                          [attr.aria-label]="'Hide password'" [attr.aria-pressed]="showConfirmPassword">
                     <mat-icon>{{ showConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
                   </button>
-                  <mat-error *ngIf="registerForm.get('confirmPassword')?.hasError('required')">
-                    Confirm password is required
-                  </mat-error>
-                  <mat-error *ngIf="registerForm.get('confirmPassword')?.hasError('passwordMismatch')">
-                    Passwords do not match
-                  </mat-error>
                 </mat-form-field>
+                <div class="error-message" *ngIf="hasFieldError('confirmPassword')">
+                  {{ getFieldErrorMessage('confirmPassword') }}
+                </div>
               </div>
             </div>
 
@@ -523,6 +495,43 @@ import { NavbarComponent } from '../../shared/navbar.component';
       color: #00bcd4;
     }
 
+    .error-message {
+      color: #ff6b6b;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      font-weight: 500;
+      padding: 8px 12px;
+      background: rgba(255, 107, 107, 0.1);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      border-radius: 6px;
+      margin-left: 4px;
+      display: block;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+      display: none !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-error {
+      display: none !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-error-wrapper {
+      display: none !important;
+    }
+
     /* Enhanced focus states */
     .form-field ::ng-deep .mat-mdc-form-field.mat-focused .mat-mdc-form-field-outline-thick {
       color: #00bcd4;
@@ -532,12 +541,25 @@ import { NavbarComponent } from '../../shared/navbar.component';
       color: #00bcd4;
     }
 
-    .form-field ::ng-deep .mat-mdc-form-field-error {
-      color: #ff6b6b;
-      font-size: 0.85rem;
-      margin-top: 8px;
-      font-weight: 500;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    .form-field ::ng-deep .mat-mdc-form-field-error,
+    .country-code ::ng-deep .mat-mdc-form-field-error,
+    .mobile-number ::ng-deep .mat-mdc-form-field-error {
+      color: #ff6b6b !important;
+      font-size: 0.85rem !important;
+      margin-top: 8px !important;
+      font-weight: 500 !important;
+      display: block !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      position: static !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field.mat-form-field-invalid .mat-mdc-form-field-subscript-wrapper,
+    .country-code ::ng-deep .mat-mdc-form-field.mat-form-field-invalid .mat-mdc-form-field-subscript-wrapper,
+    .mobile-number ::ng-deep .mat-mdc-form-field.mat-form-field-invalid .mat-mdc-form-field-subscript-wrapper {
+      display: block !important;
+      height: auto !important;
+      overflow: visible !important;
     }
 
     .form-field ::ng-deep .mat-mdc-select {
@@ -674,10 +696,10 @@ import { NavbarComponent } from '../../shared/navbar.component';
     }
 
     .success-header h2 {
-      color: #4caf50;
-      margin: 0 0 20px 0;
-      font-size: 1.8rem;
-      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+      font-weight: 600;
     }
 
     .success-content {
@@ -768,7 +790,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
     }
   `]
 })
-export class RegisterComponent {
+export class RegisterComponent implements OnInit {
   registerForm: FormGroup;
   isLoading = false;
   showSuccessPopup = false;
@@ -785,24 +807,137 @@ export class RegisterComponent {
   ) {
     this.registerForm = this.fb.group({
       customerName: ['', [Validators.required, Validators.minLength(2)]],
-      email: ['', [Validators.required, Validators.email, this.emailFormatValidator()]],
-      mobileNumber: ['', [
-        Validators.required, 
-        Validators.pattern(/^[6-9]\d{9}$/),
-        Validators.minLength(10),
-        Validators.maxLength(10)
-      ]],
-      password: ['', [
-        Validators.required,
-        Validators.minLength(6),
-        Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/)
-      ]],
-      confirmPassword: ['', Validators.required],
-      countryCode: ['+91', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      countryCode: ['+91', [Validators.required]],
+      mobileNumber: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
       address: ['', [Validators.required, Validators.minLength(10)]],
-      role: ['CUSTOMER', Validators.required],
-      getUpdatesVia: ['EMAIL', Validators.required]
+      getUpdatesVia: ['EMAIL', [Validators.required]],
+      password: ['', [Validators.required, Validators.minLength(8)]],
+      confirmPassword: ['', [Validators.required]],
+      preferences: [''],
+      role: ['CUSTOMER']
     }, { validators: this.passwordMatchValidator });
+  }
+
+  ngOnInit(): void {
+    this.initializeForm();
+    this.addRealTimeValidation();
+    this.loadRegisterData();
+  }
+
+  private initializeForm(): void {
+    this.registerForm = this.fb.group({
+      customerName: ['', [Validators.required, Validators.minLength(2)]],
+      email: ['', [Validators.required, Validators.email]],
+      countryCode: ['+91', [Validators.required]],
+      mobileNumber: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
+      address: ['', [Validators.required, Validators.minLength(10)]],
+      getUpdatesVia: ['EMAIL', [Validators.required]],
+      password: ['', [Validators.required, Validators.minLength(8)]],
+      confirmPassword: ['', [Validators.required]],
+      preferences: [''],
+      role: ['CUSTOMER']
+    }, { validators: this.passwordMatchValidator });
+  }
+
+  private addRealTimeValidation(): void {
+    this.registerForm.valueChanges.subscribe(() => {
+      this.clearErrors();
+    });
+  }
+
+  private loadRegisterData(): void {
+  }
+
+  private clearErrors(): void {
+    Object.keys(this.registerForm.controls).forEach(key => {
+      const control = this.registerForm.get(key);
+      if (control) {
+        control.setErrors(null);
+      }
+    });
+  }
+
+  hasFieldError(fieldName: string): boolean {
+    const field = this.registerForm.get(fieldName);
+    if (!field) return false;
+    
+    return field.invalid && (field.touched || field.dirty);
+  }
+
+  getFieldErrorMessage(fieldName: string): string {
+    const field = this.registerForm.get(fieldName);
+    if (!field || !field.errors) return '';
+    
+    if (field.errors['required']) {
+      return `${this.getFieldDisplayName(fieldName)} is required`;
+    }
+    if (field.errors['minlength']) {
+      const minLength = field.errors['minlength'].requiredLength;
+      return `${this.getFieldDisplayName(fieldName)} must be at least ${minLength} characters`;
+    }
+    if (field.errors['maxlength']) {
+      const maxLength = field.errors['maxlength'].requiredLength;
+      return `${this.getFieldDisplayName(fieldName)} must not exceed ${maxLength} characters`;
+    }
+    if (field.errors['pattern']) {
+      if (fieldName === 'mobileNumber') {
+        return 'Mobile number has to start from 6-9. Mobile Number must be 10 digits';
+      }
+      if (fieldName === 'password') {
+        return 'Password must contain uppercase, lowercase, number, and special character';
+      }
+      if (fieldName === 'countryCode') {
+        return 'Please enter a valid country code (e.g., +91)';
+      }
+    }
+    if (field.errors['email']) {
+      return 'Please enter a valid email format';
+    }
+    if (field.errors['invalidEmailFormat']) {
+      return 'Please enter a valid email format (e.g., user@example.com)';
+    }
+    if (field.errors['invalidEmailDomain']) {
+      return 'Please enter a valid email domain';
+    }
+    if (field.errors['emailExists']) {
+      return 'This email is already registered. Please use a different email.';
+    }
+    if (field.errors['passwordMismatch']) {
+      return 'Passwords do not match';
+    }
+    
+    const errorKeys = Object.keys(field.errors);
+    for (const errorKey of errorKeys) {
+      if (field.errors[errorKey] && typeof field.errors[errorKey] === 'string') {
+        return field.errors[errorKey];
+      }
+    }
+    
+    return `${this.getFieldDisplayName(fieldName)} is invalid`;
+  }
+
+  private getFieldDisplayName(fieldName: string): string {
+    const displayNames: { [key: string]: string } = {
+      customerName: 'Name',
+      email: 'Email',
+      mobileNumber: 'Mobile number',
+      password: 'Password',
+      confirmPassword: 'Confirm password',
+      countryCode: 'Country code',
+      address: 'Address',
+      getUpdatesVia: 'Get updates preference',
+      role: 'Role'
+    };
+    return displayNames[fieldName] || fieldName;
+  }
+
+  onFieldBlur(fieldName: string) {
+    const field = this.registerForm.get(fieldName);
+    if (field) {
+      field.markAsTouched();
+      field.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+    }
   }
 
   emailFormatValidator() {
@@ -851,7 +986,6 @@ export class RegisterComponent {
     if (confirmPassword) {
       this.passwordsMatch = password === confirmPassword;
       
-      // Update form validation
       if (password !== confirmPassword) {
         this.registerForm.get('confirmPassword')?.setErrors({ passwordMismatch: true });
       } else {
@@ -885,28 +1019,53 @@ export class RegisterComponent {
         },
         error: (error: any) => {
           this.isLoading = false;
+          console.error('Registration error:', error);
           
-          let errorMessage = 'Registration failed. Please try again.';
-          
-          if (error.status === 400) {
+          if (error.error && error.error.errors) {
+            this.handleBackendValidationErrors(error.error.errors);
+          } else {
+            let errorMessage = 'Registration failed. Please try again.';
             if (error.error && error.error.message) {
               errorMessage = error.error.message;
-              if (errorMessage.includes('Email already registered')) {
-                errorMessage = 'This email is already registered. Please use a different email or try logging in.';
-                this.registerForm.get('email')?.setValue('');
-              }
             }
-          } else if (error.status === 409) {
-            errorMessage = 'This email is already registered. Please use a different email or try logging in.';
-            this.registerForm.get('email')?.setValue('');
+            
+            this.snackBar.open(errorMessage, 'Close', { duration: 5000 });
           }
-          
-          this.snackBar.open(errorMessage, 'Close', { duration: 5000 });
         }
       });
     } else {
-      this.snackBar.open('Please fill all fields correctly', 'Close', { duration: 3000 });
+      this.markFormGroupTouched(this.registerForm);
     }
+  }
+
+  private handleBackendValidationErrors(errors: any) {
+    Object.keys(this.registerForm.controls).forEach(key => {
+      const control = this.registerForm.get(key);
+      if (control) {
+        control.setErrors(null);
+      }
+    });
+
+    Object.keys(errors).forEach(fieldName => {
+      const control = this.registerForm.get(fieldName);
+      if (control) {
+        control.setErrors({ [fieldName]: errors[fieldName] });
+        control.markAsTouched();
+      }
+    });
+
+    this.snackBar.open('Please correct the validation errors below', 'Close', { duration: 5000 });
+  }
+
+  private markFormGroupTouched(formGroup: FormGroup) {
+    Object.keys(formGroup.controls).forEach(key => {
+      const control = formGroup.get(key);
+      if (control instanceof FormGroup) {
+        this.markFormGroupTouched(control);
+      } else {
+        control?.markAsTouched();
+      }
+    });
   }
 
   goToLogin() {
@@ -915,6 +1074,6 @@ export class RegisterComponent {
 
   getRoleTitle(): string {
     const role = this.registerForm.get('role')?.value;
-    return role === 'CUSTOMER' ? 'Customer' : 'Officer';
+    return role === 'OFFICER' ? 'Officer' : 'Customer';
   }
 } 

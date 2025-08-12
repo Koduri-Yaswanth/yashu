@@ -13,8 +13,7 @@ public class BookingRequest {
     @NotBlank(message = "Receiver address is required")
     private String receiverAddress;
     
-    @NotBlank(message = "Receiver PIN is required")
-    @Pattern(regexp = "^[0-9]{6}$", message = "PIN must be 6 digits")
+    // Receiver PIN is optional
     private String receiverPin;
     
     @NotBlank(message = "Receiver mobile is required")

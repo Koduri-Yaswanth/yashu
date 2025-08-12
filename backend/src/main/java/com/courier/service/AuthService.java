@@ -13,6 +13,8 @@ import com.courier.util.PasswordUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.Optional;
+import java.util.List;
+import java.util.stream.Collectors;
 import jakarta.persistence.PrePersist;
 import java.time.LocalDateTime;
 
@@ -84,16 +86,23 @@ public class AuthService {
     
     public AuthResponse login(LoginRequest request) {
         // Try to find customer by unique ID only
+        System.out.println("=== Customer Login Debug ===");
+        System.out.println("Request email field value: " + request.getEmail());
+        System.out.println("Searching for uniqueId: " + request.getEmail());
+        
         Optional<Customer> customerOpt = customerRepository.findByUniqueId(request.getEmail());
         
         if (customerOpt.isEmpty()) {
+            System.out.println("No customer found with uniqueId: " + request.getEmail());
             return new AuthResponse(false, "Invalid Customer ID or password", null, null, null, null, null, null, null, null, null);
         }
         
         Customer customer = customerOpt.get();
+        System.out.println("Found customer: " + customer.getCustomerName() + " with role: " + customer.getRole());
         
         // Check if user is a customer (not an officer)
         if (customer.getRole() != UserRole.CUSTOMER) {
+            System.out.println("Access denied - user is not a customer. Role: " + customer.getRole());
             return new AuthResponse(
                 false, 
                 "Access denied. Customer login required. Please use officer login for officer accounts.", 
@@ -109,12 +118,17 @@ public class AuthService {
             );
         }
         
+        System.out.println("User is confirmed as customer. Checking password...");
+        
         // Check password
         boolean passwordMatches = passwordUtil.matches(request.getPassword(), customer.getPassword());
         
         if (!passwordMatches) {
+            System.out.println("Password does not match for customer: " + customer.getCustomerName());
             return new AuthResponse(false, "Invalid Customer ID or password", null, null, null, null, null, null, null, null, null);
         }
+        
+        System.out.println("Password matches. Generating token for customer: " + customer.getCustomerName());
         
         // Generate token
         String token = jwtUtil.generateToken(customer.getEmail(), customer.getId(), customer.getRole());
@@ -136,10 +150,18 @@ public class AuthService {
     }
     
     public AuthResponse officerLogin(LoginRequest request) {
+        // Debug: Show all customers in database
+        debugAllCustomers();
+        
         // Try to find customer by unique ID only
+        System.out.println("=== Officer Login Debug ===");
+        System.out.println("Request email field value: " + request.getEmail());
+        System.out.println("Searching for uniqueId: " + request.getEmail());
+        
         Optional<Customer> customerOpt = customerRepository.findByUniqueId(request.getEmail());
         
         if (customerOpt.isEmpty()) {
+            System.out.println("No customer found with uniqueId: " + request.getEmail());
             return new AuthResponse(
                 false, 
                 "Invalid Officer ID or password", 
@@ -156,9 +178,11 @@ public class AuthService {
         }
         
         Customer customer = customerOpt.get();
+        System.out.println("Found customer: " + customer.getCustomerName() + " with role: " + customer.getRole());
         
         // Check if user is an officer
         if (customer.getRole() != UserRole.OFFICER) {
+            System.out.println("Access denied - user is not an officer. Role: " + customer.getRole());
             return new AuthResponse(
                 false, 
                 "Access denied. Officer privileges required", 
@@ -174,10 +198,13 @@ public class AuthService {
             );
         }
         
+        System.out.println("User is confirmed as officer. Checking password...");
+        
         // Check password
         boolean passwordMatches = passwordUtil.matches(request.getPassword(), customer.getPassword());
         
         if (!passwordMatches) {
+            System.out.println("Password does not match for officer: " + customer.getCustomerName());
             return new AuthResponse(
                 false, 
                 "Invalid Officer ID or password", 
@@ -193,8 +220,10 @@ public class AuthService {
             );
         }
         
-        // Generate token
-        String token = jwtUtil.generateToken(customer.getEmail(), customer.getId(), customer.getRole());
+        System.out.println("Password matches. Generating token for officer: " + customer.getCustomerName());
+        
+        // Generate token with uniqueId for officers (since they login with uniqueId)
+        String token = jwtUtil.generateToken(customer.getUniqueId(), customer.getId(), customer.getRole());
         
         return new AuthResponse(
             true, 
@@ -218,6 +247,38 @@ public class AuthService {
     
     public Customer getCustomerByEmail(String email) {
         return customerRepository.findByEmail(email).orElse(null);
+    }
+    
+    public Customer getCustomerByUniqueId(String uniqueId) {
+        return customerRepository.findByUniqueId(uniqueId).orElse(null);
+    }
+    
+    public List<Customer> getAllOfficers() {
+        return customerRepository.findAll().stream()
+            .filter(customer -> customer.getRole() == UserRole.OFFICER)
+            .collect(Collectors.toList());
+    }
+    
+    public List<Customer> getAllCustomers() {
+        return customerRepository.findAll();
+    }
+    
+    public void debugAllCustomers() {
+        System.out.println("=== Database Debug - All Customers ===");
+        List<Customer> allCustomers = customerRepository.findAll();
+        if (allCustomers.isEmpty()) {
+            System.out.println("No customers found in database");
+        } else {
+            System.out.println("Total customers in database: " + allCustomers.size());
+            allCustomers.forEach(customer -> {
+                System.out.println("ID: " + customer.getId() + 
+                                 ", Name: " + customer.getCustomerName() + 
+                                 ", Email: " + customer.getEmail() + 
+                                 ", UniqueId: " + customer.getUniqueId() + 
+                                 ", Role: " + customer.getRole());
+            });
+        }
+        System.out.println("=== End Database Debug ===");
     }
 
     public PasswordChangeResponse changePassword(Long userId, PasswordChangeRequest request) {

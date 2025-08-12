@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -59,68 +59,62 @@ import { NavbarComponent } from '../../shared/navbar.component';
                 
                 <div class="form-field-container">
                   <label class="field-label">Booking ID</label>
-                  <mat-form-field appearance="outline" class="form-field">
+                  <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('bookingId')">
                     <input matInput formControlName="bookingId" 
-                           (blur)="loadBookingInfo()">
-                    <mat-error *ngIf="schedulingForm.get('bookingId')?.hasError('required')">
-                      Booking ID is required
-                    </mat-error>
+                           (blur)="onFieldBlur('bookingId')" placeholder="Enter booking ID to schedule">
                   </mat-form-field>
+                  <div class="error-message" *ngIf="hasFieldError('bookingId')">
+                    {{ getFieldErrorMessage('bookingId') }}
+                  </div>
                 </div>
 
                 <div class="form-row">
                   <div class="form-field-container">
                     <label class="field-label">Pickup Date</label>
-                    <mat-form-field appearance="outline" class="form-field">
+                    <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('pickupDate')">
                       <input matInput [matDatepicker]="pickupDatePicker" 
-                             formControlName="pickupDate">
+                             formControlName="pickupDate" (blur)="onFieldBlur('pickupDate')">
                       <mat-datepicker-toggle matSuffix [for]="pickupDatePicker"></mat-datepicker-toggle>
                       <mat-datepicker #pickupDatePicker></mat-datepicker>
-                      <mat-error *ngIf="schedulingForm.get('pickupDate')?.hasError('required')">
-                        Pickup date is required
-                      </mat-error>
-                      <mat-error *ngIf="schedulingForm.get('pickupDate')?.hasError('pastDate')">
-                        Pickup date cannot be in the past.
-                      </mat-error>
                     </mat-form-field>
+                    <div class="error-message" *ngIf="hasFieldError('pickupDate')">
+                      {{ getFieldErrorMessage('pickupDate') }}
+                    </div>
                   </div>
 
                   <div class="form-field-container">
                     <label class="field-label">Pickup Time</label>
-                    <mat-form-field appearance="outline" class="form-field">
-                      <input matInput type="time" formControlName="pickupTime">
-                      <mat-error *ngIf="schedulingForm.get('pickupTime')?.hasError('required')">
-                        Pickup time is required
-                      </mat-error>
+                    <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('pickupTime')">
+                      <input matInput type="time" formControlName="pickupTime" (blur)="onFieldBlur('pickupTime')">
                     </mat-form-field>
+                    <div class="error-message" *ngIf="hasFieldError('pickupTime')">
+                      {{ getFieldErrorMessage('pickupTime') }}
+                    </div>
                   </div>
                 </div>
 
                 <div class="form-row">
                   <div class="form-field-container">
                     <label class="field-label">Drop Date</label>
-                    <mat-form-field appearance="outline" class="form-field">
+                    <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('dropDate')">
                       <input matInput [matDatepicker]="dropDatePicker" 
-                             formControlName="dropDate">
+                             formControlName="dropDate" (blur)="onFieldBlur('dropDate')">
                       <mat-datepicker-toggle matSuffix [for]="dropDatePicker"></mat-datepicker-toggle>
                       <mat-datepicker #dropDatePicker></mat-datepicker>
-                      <mat-error *ngIf="schedulingForm.get('dropDate')?.hasError('required')">
-                        Drop date is required
-                      </mat-error>
-                      <mat-error *ngIf="schedulingForm.get('dropDate')?.hasError('invalidRange')">
-                        Drop date must be after pickup date.
-                      </mat-error>
                     </mat-form-field>
+                    <div class="error-message" *ngIf="hasFieldError('dropDate')">
+                      {{ getFieldErrorMessage('dropDate') }}
+                    </div>
                   </div>
 
                   <div class="form-field-container">
                     <label class="field-label">Drop Time</label>
-                    <mat-form-field appearance="outline" class="form-field">
-                      <input matInput type="time" formControlName="dropTime">
-                      <mat-error *ngIf="schedulingForm.get('dropTime')?.hasError('required')">
-                        Drop time is required
-                      </mat-error>
+                    <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('dropTime')">
+                      <input matInput type="time" formControlName="dropTime" (blur)="onFieldBlur('dropTime')">
                     </mat-form-field>
+                    <div class="error-message" *ngIf="hasFieldError('dropTime')">
+                      {{ getFieldErrorMessage('dropTime') }}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -163,8 +157,8 @@ import { NavbarComponent } from '../../shared/navbar.component';
                 </div>
                 <div class="info-item">
                   <span class="info-label">Status:</span>
-                  <span class="status-badge" [class]="'status-' + bookingData.parcelStatus.toLowerCase()">
-                    {{ bookingData.parcelStatus }}
+                  <span class="status-badge" [class]="'status-' + (bookingData.parcelStatus?.toLowerCase() || 'unknown')">
+                    {{ bookingData.parcelStatus || 'Unknown' }}
                   </span>
                 </div>
               </div>
@@ -270,7 +264,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       display: flex;
       align-items: center;
       gap: 12px;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .section-title mat-icon {
@@ -340,7 +333,15 @@ import { NavbarComponent } from '../../shared/navbar.component';
     }
 
     .form-field ::ng-deep .mat-mdc-form-field-subscript-wrapper {
-      display: none;
+      display: none !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-error {
+      display: none !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-error-wrapper {
+      display: none !important;
     }
 
     /* Additional form field enhancements */
@@ -365,12 +366,10 @@ import { NavbarComponent } from '../../shared/navbar.component';
       color: #ff6b35;
     }
 
-    .form-field ::ng-deep .mat-mdc-form-field-error {
-      color: #ff6b6b;
-      font-size: 0.85rem;
-      margin-top: 8px;
-      font-weight: 500;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    .form-field ::ng-deep .mat-mdc-form-field.mat-form-field-invalid .mat-mdc-form-field-subscript-wrapper {
+      display: block !important;
+      height: auto !important;
+      overflow: visible !important;
     }
 
     .form-row {
@@ -397,12 +396,12 @@ import { NavbarComponent } from '../../shared/navbar.component';
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 8px 32px rgba(255, 107, 53, 0.3);
+      box-shadow: 0 2px 8px rgba(255, 107, 53, 0.2);
     }
 
     .btn-primary:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 40px rgba(255, 107, 53, 0.4);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
     }
 
     .btn-primary:disabled {
@@ -467,10 +466,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     }
 
-    .status-new {
-      background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
-      color: #fff;
-    }
+    
     
     .status-booked {
       background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
@@ -485,6 +481,43 @@ import { NavbarComponent } from '../../shared/navbar.component';
     .status-delivered {
       background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
       color: #fff;
+    }
+
+    .error-message {
+      color: #ff6b6b;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      font-weight: 500;
+      padding: 8px 12px;
+      background: rgba(255, 107, 107, 0.1);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      border-radius: 6px;
+      margin-left: 4px;
+      display: block;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+      display: none !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-error {
+      display: none !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-error-wrapper {
+      display: none !important;
     }
 
     @media (max-width: 768px) {
@@ -528,7 +561,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
     }
   `]
 })
-export class PickupSchedulingComponent {
+export class PickupSchedulingComponent implements OnInit {
   schedulingForm: FormGroup;
   isLoading = false;
   bookingData: Booking | null = null;
@@ -545,6 +578,15 @@ export class PickupSchedulingComponent {
       dropDate: ['', [Validators.required, this.pastDateValidator()]],
       dropTime: ['', Validators.required]
     }, { validators: this.dateRangeValidator });
+
+    // Add real-time validation
+    this.schedulingForm.valueChanges.subscribe(() => {
+      this.triggerValidation();
+    });
+  }
+
+  ngOnInit() {
+    // Component initialization
   }
 
   pastDateValidator() {
@@ -608,6 +650,8 @@ export class PickupSchedulingComponent {
         }
       });
     }
+    // Call blur handler for validation
+    this.onFieldBlur('bookingId');
   }
 
   updateSchedule() {
@@ -626,19 +670,128 @@ export class PickupSchedulingComponent {
           this.isLoading = false;
           this.bookingData = updatedBooking;
           this.snackBar.open('Schedule updated successfully', 'Close', { duration: 3000 });
-          console.log('Schedule updated successfully:', updatedBooking);
         },
         error: (error: any) => {
           this.isLoading = false;
           console.error('Error updating schedule:', error);
-          this.snackBar.open('Failed to update schedule. Please try again.', 'Close', { duration: 3000 });
+          
+          // Handle backend validation errors
+          if (error.error && error.error.errors) {
+            this.handleBackendValidationErrors(error.error.errors);
+          } else {
+            let errorMessage = 'Failed to update schedule. Please try again.';
+            if (error.error && error.error.message) {
+              errorMessage = error.error.message;
+            }
+            this.snackBar.open(errorMessage, 'Close', { duration: 5000 });
+          }
         }
       });
+    } else {
+      this.markFormGroupTouched(this.schedulingForm);
     }
+  }
+
+  private handleBackendValidationErrors(errors: any) {
+    // Clear any existing errors first
+    Object.keys(this.schedulingForm.controls).forEach(key => {
+      const control = this.schedulingForm.get(key);
+      if (control) {
+        control.setErrors(null);
+      }
+    });
+
+    // Set backend validation errors on form controls
+    Object.keys(errors).forEach(fieldName => {
+      const control = this.schedulingForm.get(fieldName);
+      if (control) {
+        control.setErrors({ [fieldName]: errors[fieldName] });
+        control.markAsTouched();
+      }
+    });
+
+    // Show general error message
+    this.snackBar.open('Please correct the validation errors below', 'Close', { duration: 5000 });
+  }
+
+  private markFormGroupTouched(formGroup: FormGroup) {
+    Object.keys(formGroup.controls).forEach(key => {
+      const control = formGroup.get(key);
+      if (control) {
+        control.markAsTouched();
+      }
+    });
   }
 
   private combineDateTime(date: Date, time: string): string {
     const dateStr = date.toISOString().split('T')[0];
     return `${dateStr}T${time}:00`;
+  }
+
+  private triggerValidation() {
+    Object.keys(this.schedulingForm.controls).forEach(key => {
+      const control = this.schedulingForm.get(key);
+      if (control) {
+        control.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+      }
+    });
+  }
+
+  hasFieldError(fieldName: string): boolean {
+    const field = this.schedulingForm.get(fieldName);
+    if (!field) return false;
+    
+    // Show errors when field is invalid AND (touched OR form is submitted)
+    return field.invalid && (field.touched || field.dirty);
+  }
+
+  getFieldErrorMessage(fieldName: string): string {
+    const field = this.schedulingForm.get(fieldName);
+    if (!field || !field.errors) return '';
+    
+    // Check for all possible error types
+    if (field.errors['required']) {
+      return `${this.getFieldDisplayName(fieldName)} is required`;
+    }
+    if (field.errors['pattern']) {
+      if (fieldName === 'bookingId') {
+        return 'Please enter a valid booking ID';
+      }
+    }
+    if (field.errors['pastDate']) {
+      return 'Date cannot be in the past';
+    }
+    if (field.errors['invalidRange']) {
+      return 'Drop date must be after pickup date';
+    }
+    
+    // Check for any other custom errors (including backend validation errors)
+    const errorKeys = Object.keys(field.errors);
+    for (const errorKey of errorKeys) {
+      if (field.errors[errorKey] && typeof field.errors[errorKey] === 'string') {
+        return field.errors[errorKey];
+      }
+    }
+    
+    return `${this.getFieldDisplayName(fieldName)} is invalid`;
+  }
+
+  private getFieldDisplayName(fieldName: string): string {
+    const displayNames: { [key: string]: string } = {
+      bookingId: 'Booking ID',
+      pickupDate: 'Pickup date',
+      pickupTime: 'Pickup time',
+      dropDate: 'Drop date',
+      dropTime: 'Drop time'
+    };
+    return displayNames[fieldName] || fieldName;
+  }
+
+  onFieldBlur(fieldName: string) {
+    const field = this.schedulingForm.get(fieldName);
+    if (field) {
+      field.markAsTouched();
+      field.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+    }
   }
 }

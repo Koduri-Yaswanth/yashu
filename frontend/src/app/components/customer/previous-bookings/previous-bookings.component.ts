@@ -212,10 +212,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     }
 
-    .status-new { 
-      background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
-      color: #fff;
-    }
+    
     
     .status-booked { 
       background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
@@ -252,12 +249,12 @@ import { NavbarComponent } from '../../shared/navbar.component';
       background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
       color: #fff;
       border: none;
-      box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
+      box-shadow: 0 2px 8px rgba(0, 188, 212, 0.2);
     }
 
     .bookings-table ::ng-deep .mat-mdc-cell button[color="primary"]:hover {
       transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(0, 188, 212, 0.4);
+      box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
     }
 
     .bookings-table ::ng-deep .mat-mdc-cell button[color="warn"] {
@@ -357,6 +354,43 @@ import { NavbarComponent } from '../../shared/navbar.component';
         padding: 20px 15px;
       }
     }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 16px 32px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 188, 212, 0.2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 16px 32px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+    }
   `]
 })
 export class PreviousBookingsComponent implements OnInit {
@@ -406,26 +440,30 @@ export class PreviousBookingsComponent implements OnInit {
     this.router.navigate(['/customer/tracking'], { queryParams: { bookingId } });
   }
 
-  cancelBooking(bookingId: string) {
-    // Implementation for cancel booking
-    console.log('Cancelling booking:', bookingId);
-  }
-
   exportBookings(format: string) {
     this.previousBookingsService.exportBookings(format).subscribe({
       next: (data: ArrayBuffer) => {
-        const blob = new Blob([data], { type: 'application/octet-stream' });
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `bookings.${format}`;
-        link.click();
-        window.URL.revokeObjectURL(url);
+        const filename = `bookings_${new Date().toISOString().split('T')[0]}.${format}`;
+        const contentType = format === 'pdf' ? 'application/pdf' : 'text/csv';
+        this.downloadFile(data, filename, contentType);
+        this.snackBar.open(`Bookings exported successfully as ${format.toUpperCase()}`, 'Close', { duration: 3000 });
       },
-      error: (error: any) => {
+      error: (error) => {
         console.error('Export error:', error);
         this.snackBar.open('Failed to export bookings', 'Close', { duration: 3000 });
       }
     });
+  }
+
+  private downloadFile(data: ArrayBuffer, filename: string, contentType: string): void {
+    const blob = new Blob([data], { type: contentType });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
   }
 } 

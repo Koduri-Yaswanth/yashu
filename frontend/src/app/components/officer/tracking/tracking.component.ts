@@ -10,6 +10,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatIconModule } from '@angular/material/icon';
 import { NavbarComponent } from '../../shared/navbar.component';
 import { TrackingService } from '../../../services/tracking.service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-officer-tracking',
@@ -51,11 +52,9 @@ import { TrackingService } from '../../../services/tracking.service';
                 </div>
                 <div class="form-field-container">
                   <label class="field-label">Booking ID</label>
-                  <mat-form-field class="form-field">
-                    <input matInput formControlName="bookingId">
-                    <mat-error *ngIf="trackingForm.get('bookingId')?.hasError('required')">
-                      Booking ID is required
-                    </mat-error>
+                  <mat-form-field class="form-field" [class.mat-form-field-invalid]="hasFieldError('bookingId')">
+                    <input matInput formControlName="bookingId" placeholder="Enter booking ID to track" (blur)="onFieldBlur('bookingId')">
+                    <mat-error *ngIf="hasFieldError('bookingId')">{{ getFieldErrorMessage('bookingId') }}</mat-error>
                   </mat-form-field>
                 </div>
               </div>
@@ -205,7 +204,6 @@ import { TrackingService } from '../../../services/tracking.service';
       display: flex;
       align-items: center;
       gap: 12px;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .section-title mat-icon {
@@ -305,7 +303,6 @@ import { TrackingService } from '../../../services/tracking.service';
       font-size: 0.85rem;
       margin-top: 8px;
       font-weight: 500;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     }
 
     .tracking-actions {
@@ -313,6 +310,13 @@ import { TrackingService } from '../../../services/tracking.service';
       gap: 16px;
       justify-content: center;
       margin-top: 32px;
+    }
+
+    .tracking-actions h3 {
+      color: #ffffff;
+      margin-bottom: 16px;
+      font-size: 1.2rem;
+      font-weight: 600;
     }
 
     .btn-primary {
@@ -326,12 +330,12 @@ import { TrackingService } from '../../../services/tracking.service';
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 8px 32px rgba(255, 107, 53, 0.3);
+      box-shadow: 0 2px 8px rgba(255, 107, 53, 0.2);
     }
 
     .btn-primary:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 40px rgba(255, 107, 53, 0.4);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
     }
 
     .btn-primary:disabled {
@@ -397,10 +401,7 @@ import { TrackingService } from '../../../services/tracking.service';
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     }
 
-    .status-new {
-      background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
-      color: #fff;
-    }
+
     
     .status-booked {
       background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
@@ -490,47 +491,168 @@ export class TrackingComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private trackingService: TrackingService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private route: ActivatedRoute
   ) {
     this.trackingForm = this.fb.group({
-      bookingId: ['', Validators.required]
+      bookingId: ['', [Validators.required, Validators.pattern(/^[A-Z]{2}\d{9}$/)]]
     });
   }
 
   ngOnInit(): void {
-    // No specific initialization needed for tracking form
+    this.initializeForm();
+    this.addRealTimeValidation();
+    this.loadTrackingData();
+    this.checkForBookingId();
+  }
+
+  private initializeForm(): void {
+    this.trackingForm = this.fb.group({
+      bookingId: ['', [Validators.required, Validators.pattern(/^[A-Z]{2}\d{9}$/)]]
+    });
+  }
+
+  private addRealTimeValidation(): void {
+    this.trackingForm.valueChanges.subscribe(() => {
+      this.clearErrors();
+    });
+  }
+
+  private loadTrackingData(): void {
+    this.isLoading = false;
+  }
+
+  private checkForBookingId(): void {
+    this.route.queryParams.subscribe(params => {
+      if (params['bookingId']) {
+        this.trackingForm.patchValue({ bookingId: params['bookingId'] });
+      }
+    });
+  }
+
+  private clearErrors(): void {
+    Object.keys(this.trackingForm.controls).forEach(key => {
+      const control = this.trackingForm.get(key);
+      if (control) {
+        control.setErrors(null);
+      }
+    });
   }
 
   trackPackage() {
     if (this.trackingForm.valid) {
       this.isLoading = true;
-      const bookingId = this.trackingForm.get('bookingId')?.value;
+      const trackingData = this.trackingForm.value;
 
-      this.trackingService.trackOfficerBooking(bookingId).subscribe({
-        next: (response) => {
+      console.log('Tracking package:', trackingData);
+
+      this.trackingService.trackOfficerBooking(trackingData.bookingId).subscribe({
+        next: (response: any) => {
           this.isLoading = false;
-          console.log('Tracking response:', response);
           if (response.success) {
             this.trackingResult = response.booking;
-            console.log('Tracking result:', this.trackingResult);
+            this.snackBar.open('Package tracked successfully!', 'Close', { duration: 3000 });
           } else {
-            this.snackBar.open(response.message || 'Tracking failed', 'Close', { duration: 3000 });
+            this.snackBar.open(response.message || 'Failed to track package', 'Close', { duration: 3000 });
           }
         },
-        error: (error) => {
+        error: (error: any) => {
           this.isLoading = false;
-          console.error('Tracking error:', error);
-          let errorMessage = 'Tracking failed. Please try again.';
+          console.error('Error tracking package:', error);
+          
+          if (error.error && error.error.errors) {
+            this.handleBackendValidationErrors(error.error.errors);
+          } else {
+            let errorMessage = 'Failed to track package. Please try again.';
           if (error.error && error.error.message) {
             errorMessage = error.error.message;
-          } else if (error.status === 401) {
-            errorMessage = 'Authentication failed. Please login again.';
-          } else if (error.status === 404) {
-            errorMessage = 'Booking not found. Please check the booking ID.';
+            }
+            this.snackBar.open(errorMessage, 'Close', { duration: 5000 });
           }
-          this.snackBar.open(errorMessage, 'Close', { duration: 3000 });
         }
       });
+    } else {
+      this.markFormGroupTouched(this.trackingForm);
+    }
+  }
+
+  private handleBackendValidationErrors(errors: any) {
+    Object.keys(this.trackingForm.controls).forEach(key => {
+      const control = this.trackingForm.get(key);
+      if (control) {
+        control.setErrors(null);
+      }
+    });
+
+    Object.keys(errors).forEach(fieldName => {
+      const control = this.trackingForm.get(fieldName);
+      if (control) {
+        control.setErrors({ [fieldName]: errors[fieldName] });
+        control.markAsTouched();
+      }
+    });
+
+    this.snackBar.open('Please correct the validation errors below', 'Close', { duration: 5000 });
+  }
+
+  private markFormGroupTouched(formGroup: FormGroup) {
+    Object.keys(formGroup.controls).forEach(key => {
+      const control = formGroup.get(key);
+      if (control) {
+        control.markAsTouched();
+      }
+    });
+  }
+
+  private triggerValidation() {
+    Object.keys(this.trackingForm.controls).forEach(key => {
+      const control = this.trackingForm.get(key);
+      if (control) {
+        control.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+      }
+    });
+  }
+
+  hasFieldError(fieldName: string): boolean {
+    const field = this.trackingForm.get(fieldName);
+    if (!field) return false;
+    
+    return field.invalid && (field.touched || field.dirty);
+  }
+
+  getFieldErrorMessage(fieldName: string): string {
+    const field = this.trackingForm.get(fieldName);
+    if (!field || !field.errors) return '';
+    
+    if (field.errors['required']) {
+      return `${this.getFieldDisplayName(fieldName)} is required`;
+    }
+    if (field.errors['pattern']) {
+      return 'Please enter a valid booking ID (e.g., BK123456789)';
+    }
+    
+    const errorKeys = Object.keys(field.errors);
+    for (const errorKey of errorKeys) {
+      if (field.errors[errorKey] && typeof field.errors[errorKey] === 'string') {
+        return field.errors[errorKey];
+      }
+    }
+    
+    return `${this.getFieldDisplayName(fieldName)} is invalid`;
+  }
+
+  private getFieldDisplayName(fieldName: string): string {
+    const displayNames: { [key: string]: string } = {
+      bookingId: 'Booking ID'
+    };
+    return displayNames[fieldName] || fieldName;
+  }
+
+  onFieldBlur(fieldName: string) {
+    const field = this.trackingForm.get(fieldName);
+    if (field) {
+      field.markAsTouched();
+      field.updateValueAndValidity({ onlySelf: false, emitEvent: false });
     }
   }
 } 

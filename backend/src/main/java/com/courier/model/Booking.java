@@ -66,7 +66,7 @@ public class Booking {
     
     @Enumerated(EnumType.STRING)
     @Column(name = "parcel_status", nullable = false)
-    private ParcelStatus parcelStatus = ParcelStatus.NEW;
+    private ParcelStatus parcelStatus = ParcelStatus.BOOKED;
     
     @Column(name = "created_at")
     private LocalDateTime createdAt;

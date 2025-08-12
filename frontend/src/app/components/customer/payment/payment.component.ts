@@ -51,13 +51,16 @@ import { NavbarComponent } from '../../shared/navbar.component';
               <h3>Booking Summary</h3>
               <div class="summary-grid">
                 <div class="summary-item">
-                  <strong>Booking ID:</strong> {{ bookingDetails.bookingId }}
+                  <strong>Booking ID:</strong> <span>{{ bookingDetails.bookingId }}</span>
                 </div>
                 <div class="summary-item">
-                  <strong>Amount:</strong> ₹{{ bookingDetails.totalAmount }}
+                  <strong>Amount:</strong> <span>₹{{ bookingDetails.totalAmount }}</span>
                 </div>
                 <div class="summary-item">
-                  <strong>Receiver:</strong> {{ bookingDetails.receiverName }}
+                  <strong>Delivery Type:</strong> <span>{{ bookingDetails.deliveryType }}</span>
+                </div>
+                <div class="summary-item">
+                  <strong>Parcel Weight:</strong> <span>{{ bookingDetails.parcelWeight }}</span>
                 </div>
               </div>
             </div>
@@ -98,15 +101,10 @@ import { NavbarComponent } from '../../shared/navbar.component';
                 <div class="form-row">
                   <div class="form-field-container">
                     <label class="field-label">Card Number</label>
-                    <mat-form-field appearance="outline" class="full-width">
+                    <mat-form-field appearance="outline" class="full-width" [class.mat-form-field-invalid]="hasFieldError('cardNumber')">
                       <input matInput formControlName="cardNumber" placeholder="1234 5678 9012 3456"
-                             maxlength="19" (input)="formatCardNumber($event)">
-                      <mat-error *ngIf="paymentForm.get('cardNumber')?.hasError('required')">
-                        Card number is required
-                      </mat-error>
-                      <mat-error *ngIf="paymentForm.get('cardNumber')?.hasError('invalidCard')">
-                        Please enter a valid card number
-                      </mat-error>
+                             maxlength="19" (input)="formatCardNumber($event)" (blur)="onFieldBlur('cardNumber')">
+                      <mat-error *ngIf="hasFieldError('cardNumber')">{{ getFieldErrorMessage('cardNumber') }}</mat-error>
                     </mat-form-field>
                   </div>
                 </div>
@@ -114,32 +112,22 @@ import { NavbarComponent } from '../../shared/navbar.component';
                 <div class="form-row">
                   <div class="form-field-container">
                     <label class="field-label">Expiry Date</label>
-                    <mat-form-field appearance="outline" class="half-width">
-                      <input matInput formControlName="expiryDate" placeholder="MM/YY" maxlength="5">
-                      <mat-error *ngIf="paymentForm.get('expiryDate')?.hasError('required')">
-                        Expiry date is required
-                      </mat-error>
-                      <mat-error *ngIf="paymentForm.get('expiryDate')?.hasError('invalidExpiry')">
-                        Please enter a valid expiry date (MM/YY)
-                      </mat-error>
+                    <mat-form-field appearance="outline" class="half-width" [class.mat-form-field-invalid]="hasFieldError('expiryDate')">
+                      <input matInput formControlName="expiryDate" placeholder="MM/YY" maxlength="5" (blur)="onFieldBlur('expiryDate')">
+                      <mat-error *ngIf="hasFieldError('expiryDate')">{{ getFieldErrorMessage('expiryDate') }}</mat-error>
                     </mat-form-field>
                   </div>
 
                   <div class="form-field-container">
                     <label class="field-label">CVV</label>
-                    <mat-form-field appearance="outline" class="half-width">
+                    <mat-form-field appearance="outline" class="half-width" [class.mat-form-field-invalid]="hasFieldError('cvv')">
                       <input matInput [type]="showCVV ? 'text' : 'password'" formControlName="cvv" 
-                             placeholder="123" maxlength="4">
+                             placeholder="123" maxlength="4" (blur)="onFieldBlur('cvv')">
                       <button mat-icon-button matSuffix (click)="toggleCVVVisibility()" 
                               [attr.aria-label]="'Hide CVV'" [attr.aria-pressed]="showCVV">
                         <mat-icon>{{ showCVV ? 'visibility_off' : 'visibility' }}</mat-icon>
                       </button>
-                      <mat-error *ngIf="paymentForm.get('cvv')?.hasError('required')">
-                        CVV is required
-                      </mat-error>
-                      <mat-error *ngIf="paymentForm.get('cvv')?.hasError('pattern')">
-                        CVV must be 3-4 digits
-                      </mat-error>
+                      <mat-error *ngIf="hasFieldError('cvv')">{{ getFieldErrorMessage('cvv') }}</mat-error>
                     </mat-form-field>
                   </div>
                 </div>
@@ -147,11 +135,9 @@ import { NavbarComponent } from '../../shared/navbar.component';
                 <div class="form-row">
                   <div class="form-field-container">
                     <label class="field-label">Cardholder Name</label>
-                    <mat-form-field appearance="outline" class="full-width">
-                      <input matInput formControlName="cardholderName" placeholder="Enter cardholder name">
-                      <mat-error *ngIf="paymentForm.get('cardholderName')?.hasError('required')">
-                        Cardholder name is required
-                      </mat-error>
+                    <mat-form-field appearance="outline" class="full-width" [class.mat-form-field-invalid]="hasFieldError('cardholderName')">
+                      <input matInput formControlName="cardholderName" placeholder="Enter cardholder name" (blur)="onFieldBlur('cardholderName')">
+                      <mat-error *ngIf="hasFieldError('cardholderName')">{{ getFieldErrorMessage('cardholderName') }}</mat-error>
                     </mat-form-field>
                   </div>
                 </div>
@@ -162,12 +148,10 @@ import { NavbarComponent } from '../../shared/navbar.component';
                 <div class="form-row">
                   <div class="form-field-container">
                     <label class="field-label">Billing Address</label>
-                    <mat-form-field appearance="outline" class="full-width">
+                    <mat-form-field appearance="outline" class="full-width" [class.mat-form-field-invalid]="hasFieldError('billingAddress')">
                       <textarea matInput formControlName="billingAddress" rows="3" 
-                               placeholder="Enter billing address"></textarea>
-                      <mat-error *ngIf="paymentForm.get('billingAddress')?.hasError('required')">
-                        Billing address is required
-                      </mat-error>
+                               placeholder="Enter billing address" (blur)="onFieldBlur('billingAddress')"></textarea>
+                      <mat-error *ngIf="hasFieldError('billingAddress')">{{ getFieldErrorMessage('billingAddress') }}</mat-error>
                     </mat-form-field>
                   </div>
                 </div>
@@ -280,7 +264,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       margin-bottom: 16px;
       font-size: 1.3rem;
       font-weight: 700;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .summary-grid {
@@ -300,7 +283,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
     }
 
     .summary-item strong {
-      color: #e0e0e0;
+      color: #00bcd4;
       font-size: 0.9rem;
     }
 
@@ -323,7 +306,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       margin-bottom: 20px;
       font-size: 1.3rem;
       font-weight: 700;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .demo-cards-grid {
@@ -397,7 +379,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       margin-bottom: 20px;
       font-size: 1.3rem;
       font-weight: 700;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .form-row {
@@ -501,7 +482,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       font-size: 0.85rem;
       margin-top: 8px;
       font-weight: 500;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     }
 
     .payment-actions {
@@ -585,28 +565,65 @@ export class PaymentComponent implements OnInit {
     private snackBar: MatSnackBar
   ) {
     this.paymentForm = this.fb.group({
-      paymentType: ['CREDIT_CARD', Validators.required],
-      cardNumber: ['', [Validators.required, Validators.pattern('^[0-9]{16}$'), this.cardNumberValidator()]],
-      cardholderName: ['', [Validators.required, Validators.pattern('^[a-zA-Z ]+$')]],
-      expiryDate: ['', [Validators.required, Validators.pattern('^(0[1-9]|1[0-2])/([0-9]{2})$'), this.expiryDateValidator()]],
-      cvv: ['', [Validators.required, Validators.pattern('^[0-9]{3,4}$')]],
-      billingAddress: ['', Validators.required]
+      cardNumber: ['', [Validators.required, this.cardNumberValidator()]],
+      expiryDate: ['', [Validators.required, this.expiryDateValidator()]],
+      cvv: ['', [Validators.required, Validators.pattern(/^\d{3,4}$/)]],
+      cardholderName: ['', [Validators.required, Validators.minLength(2)]],
+      billingAddress: ['', [Validators.required, Validators.minLength(10)]]
+    });
+
+    // Add real-time validation
+    this.paymentForm.valueChanges.subscribe(() => {
+      this.triggerValidation();
     });
   }
 
   ngOnInit() {
+    // Log current URL for debugging
+    console.log('Current URL:', window.location.href);
+    console.log('Current route:', this.route.snapshot.url);
+    
     this.route.queryParams.subscribe(params => {
+      console.log('Received query parameters:', params);
+      
       const bookingId = params['bookingId'];
       const amount = params['amount'];
+      const deliveryType = params['deliveryType'];
+      const parcelWeight = params['parcelWeight'];
       
-      if (bookingId) {
-        this.bookingDetails = {
-          bookingId: bookingId,
-          totalAmount: amount ? parseFloat(amount) : 250, // Use passed amount or default to 250
-          receiverName: 'Customer' // Placeholder, actual receiver name would come from booking details
-        };
-        console.log('Booking details:', this.bookingDetails);
+      // Check if we have essential parameters
+      if (!bookingId && !amount) {
+        console.error('Missing essential parameters: bookingId and amount');
+        this.snackBar.open('Missing booking information. Please return to booking page.', 'Close', { duration: 5000 });
+        return;
       }
+      
+      // Validate booking ID
+      if (!bookingId || bookingId === 'N/A' || bookingId === '') {
+        console.error('Invalid or missing booking ID:', bookingId);
+        this.snackBar.open('Invalid booking ID. Please return to booking page.', 'Close', { duration: 5000 });
+        return;
+      }
+      
+      this.bookingDetails = {
+        bookingId: bookingId,
+        totalAmount: amount ? parseFloat(amount) : 250,
+        receiverName: params['receiverName'] || 'Customer',
+        receiverAddress: params['receiverAddress'] || 'Customer Address',
+        receiverPin: params['receiverPin'] || '123456',
+        receiverMobile: params['receiverMobile'] || '9876543210',
+        parcelWeight: parcelWeight ? `${parcelWeight}g` : 'N/A',
+        parcelContents: params['parcelContentsDescription'] || 'Package Contents',
+        deliveryType: deliveryType || 'STANDARD',
+        packingPreference: params['parcelPackingPreference'] || 'BASIC',
+        pickupDate: params['pickupDate'] || '',
+        pickupTime: params['pickupTime'] || '',
+        dropoffDate: params['dropoffDate'] || '',
+        dropoffTime: params['dropoffTime'] || ''
+      };
+      
+      console.log('Booking details processed:', this.bookingDetails);
+      console.log('Booking ID being used:', this.bookingDetails.bookingId);
     });
   }
 
@@ -626,7 +643,10 @@ export class PaymentComponent implements OnInit {
     if (cardNumber.length > 16) {
       cardNumber = cardNumber.slice(0, 16);
     }
-    this.paymentForm.patchValue({ cardNumber: cardNumber });
+    
+    // Add spaces for better readability (every 4 digits)
+    const formattedCardNumber = cardNumber.replace(/(\d{4})(?=\d)/g, '$1 ');
+    this.paymentForm.patchValue({ cardNumber: formattedCardNumber });
   }
 
   toggleCVVVisibility() {
@@ -636,7 +656,7 @@ export class PaymentComponent implements OnInit {
   fillDemoCard(type: 'success' | 'error') {
     if (type === 'success') {
       this.paymentForm.patchValue({
-        cardNumber: '4242424242424242',
+        cardNumber: '4242 4242 4242 4242',
         cardholderName: 'Demo User',
         expiryDate: '12/25',
         cvv: '123',
@@ -644,7 +664,7 @@ export class PaymentComponent implements OnInit {
       });
     } else {
       this.paymentForm.patchValue({
-        cardNumber: '4000000000000002',
+        cardNumber: '4000 0000 0000 0002',
         cardholderName: 'Demo User',
         expiryDate: '12/25',
         cvv: '123',
@@ -711,50 +731,195 @@ export class PaymentComponent implements OnInit {
   processPayment() {
     if (this.paymentForm.valid) {
       this.isLoading = true;
-      const paymentRequest = {
-        bookingId: this.bookingDetails.bookingId,
-        ...this.paymentForm.value
-      };
+      const paymentData = this.paymentForm.value;
 
-      
+      // Remove spaces from card number before sending to backend
+      if (paymentData.cardNumber) {
+        paymentData.cardNumber = paymentData.cardNumber.replace(/\s/g, '');
+      }
 
-      // Check if it's an error demo card
-      if (paymentRequest.cardNumber === '4000000000000002') {
+      // Handle demo cards
+      if (paymentData.cardNumber === '4000000000000002') {
         setTimeout(() => {
           this.isLoading = false;
-          this.snackBar.open('Payment failed: Insufficient funds', 'Close', { duration: 3000 });
-        }, 2000);
+          this.snackBar.open('Payment failed. Please try a different card.', 'Close', { duration: 3000 });
+        }, 1000);
         return;
       }
 
-      // Always use the real backend API for all payments
+            if (paymentData.cardNumber === '4242424242424242') {
+        // For demo success card, still process through backend to update booking status
+        // but show success message immediately for better UX
+        this.snackBar.open('Processing demo payment...', 'Close', { duration: 2000 });
+        
+        // Continue with backend processing instead of returning early
+        // This ensures the booking status gets updated to BOOKED
+      }
 
-      this.paymentService.processPayment(paymentRequest).subscribe({
-        next: (response) => {
+      // Validate booking details before proceeding
+      if (!this.bookingDetails?.bookingId || this.bookingDetails.bookingId === 'N/A') {
+        this.snackBar.open('Invalid booking ID. Please return to booking page.', 'Close', { duration: 5000 });
+        this.isLoading = false;
+        return;
+      }
+
+      // Add booking details to payment data
+      paymentData.bookingId = this.bookingDetails.bookingId;
+      paymentData.amount = this.bookingDetails?.totalAmount;
+
+      console.log('Processing payment with booking ID:', paymentData.bookingId);
+      console.log('Full payment data:', paymentData);
+
+      this.paymentService.processPayment(paymentData).subscribe({
+        next: (response: any) => {
           this.isLoading = false;
           if (response.success) {
-            this.snackBar.open('Payment successful!', 'Close', { duration: 3000 });
-            
-            // Add a small delay to ensure payment is saved before navigating
-            setTimeout(() => {
-              this.router.navigate(['/customer/payment-success'], {
-                queryParams: { 
-                  paymentId: response.payment?.paymentId,
-                  transactionId: response.payment?.transactionId,
-                  amount: this.bookingDetails.totalAmount,
-                  bookingId: this.bookingDetails.bookingId
-                }
-              });
-            }, 1000); // 1 second delay
+            this.snackBar.open('Payment processed successfully!', 'Close', { duration: 3000 });
+                        // Redirect to payment success page
+            this.router.navigate(['/customer/payment-success'], {
+              queryParams: { 
+                bookingId: this.bookingDetails?.bookingId !== 'N/A' ? this.bookingDetails?.bookingId : '',
+                paymentId: response.paymentId,
+                amount: this.bookingDetails?.totalAmount,
+                receiverName: this.bookingDetails?.receiverName,
+                receiverAddress: this.bookingDetails?.receiverAddress,
+                receiverPin: this.bookingDetails?.receiverPin,
+                receiverMobile: this.bookingDetails?.receiverMobile,
+                parcelWeight: this.bookingDetails?.parcelWeight,
+                parcelContentsDescription: this.bookingDetails?.parcelContents,
+                deliveryType: this.bookingDetails?.deliveryType,
+                packingPreference: this.bookingDetails?.packingPreference,
+                pickupDate: this.bookingDetails?.pickupDate,
+                pickupTime: this.bookingDetails?.pickupTime,
+                dropoffDate: this.bookingDetails?.dropoffDate,
+                dropoffTime: this.bookingDetails?.dropoffTime
+              }
+            });
           } else {
             this.snackBar.open(response.message || 'Payment failed', 'Close', { duration: 3000 });
           }
         },
-        error: (error) => {
+        error: (error: any) => {
           this.isLoading = false;
-          this.snackBar.open('Payment failed. Please try again.', 'Close', { duration: 3000 });
+          console.error('Payment error:', error);
+          
+          // Handle backend validation errors
+          if (error.error && error.error.errors) {
+            this.handleBackendValidationErrors(error.error.errors);
+          } else {
+            let errorMessage = 'Payment failed. Please try again.';
+            if (error.error && error.error.message) {
+              errorMessage = error.error.message;
+            }
+            
+            this.snackBar.open(errorMessage, 'Close', { duration: 5000 });
+          }
         }
       });
+    } else {
+      this.markFormGroupTouched(this.paymentForm);
+    }
+  }
+
+  private handleBackendValidationErrors(errors: any) {
+    // Clear any existing errors first
+    Object.keys(this.paymentForm.controls).forEach(key => {
+      const control = this.paymentForm.get(key);
+      if (control) {
+        control.setErrors(null);
+      }
+    });
+
+    // Set backend validation errors on form controls
+    Object.keys(errors).forEach(fieldName => {
+      const control = this.paymentForm.get(fieldName);
+      if (control) {
+        control.setErrors({ [fieldName]: errors[fieldName] });
+        control.markAsTouched();
+      }
+    });
+
+    // Show general error message
+    this.snackBar.open('Please correct the validation errors below', 'Close', { duration: 5000 });
+  }
+
+  private markFormGroupTouched(formGroup: FormGroup) {
+    Object.keys(formGroup.controls).forEach(key => {
+      const control = formGroup.get(key);
+      if (control) {
+        control.markAsTouched();
+      }
+    });
+  }
+
+  private triggerValidation() {
+    Object.keys(this.paymentForm.controls).forEach(key => {
+      const control = this.paymentForm.get(key);
+      if (control) {
+        control.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+      }
+    });
+  }
+
+  hasFieldError(fieldName: string): boolean {
+    const field = this.paymentForm.get(fieldName);
+    if (!field) return false;
+    
+    // Show errors when field is invalid AND (touched OR form is submitted)
+    return field.invalid && (field.touched || field.dirty);
+  }
+
+  getFieldErrorMessage(fieldName: string): string {
+    const field = this.paymentForm.get(fieldName);
+    if (!field || !field.errors) return '';
+    
+    // Check for all possible error types
+    if (field.errors['required']) {
+      return `${this.getFieldDisplayName(fieldName)} is required`;
+    }
+    if (field.errors['minlength']) {
+      const minLength = field.errors['minlength'].requiredLength;
+      return `${this.getFieldDisplayName(fieldName)} must be at least ${minLength} characters`;
+    }
+    if (field.errors['pattern']) {
+      if (fieldName === 'cvv') {
+        return 'CVV must be 3-4 digits';
+      }
+    }
+    if (field.errors['invalidCard']) {
+      return 'Please enter a valid card number';
+    }
+    if (field.errors['invalidExpiry']) {
+      return 'Please enter a valid expiry date (MM/YY)';
+    }
+    
+    // Check for any other custom errors (including backend validation errors)
+    const errorKeys = Object.keys(field.errors);
+    for (const errorKey of errorKeys) {
+      if (field.errors[errorKey] && typeof field.errors[errorKey] === 'string') {
+        return field.errors[errorKey];
+      }
+    }
+    
+    return `${this.getFieldDisplayName(fieldName)} is invalid`;
+  }
+
+  private getFieldDisplayName(fieldName: string): string {
+    const displayNames: { [key: string]: string } = {
+      cardNumber: 'Card number',
+      expiryDate: 'Expiry date',
+      cvv: 'CVV',
+      cardholderName: 'Cardholder name',
+      billingAddress: 'Billing address'
+    };
+    return displayNames[fieldName] || fieldName;
+  }
+
+  onFieldBlur(fieldName: string) {
+    const field = this.paymentForm.get(fieldName);
+    if (field) {
+      field.markAsTouched();
+      field.updateValueAndValidity({ onlySelf: false, emitEvent: false });
     }
   }
 } 

@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courier Management System - Code Guide</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; margin: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h1 { color: #2c3e50; text-align: center; border-bottom: 3px solid #3498db; }
+        h2 { color: #34495e; border-left: 4px solid #3498db; padding-left: 15px; }
+        .code-block { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 5px; overflow-x: auto; }
+        .file-path { background: #e74c3c; color: white; padding: 3px 8px; border-radius: 3px; font-family: monospace; }
+        .flow-diagram { background: #ecf0f1; border: 2px solid #bdc3c7; border-radius: 5px; padding: 15px; margin: 15px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #3498db; color: white; }
+        .highlight { background: #fff3cd; padding: 2px 5px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚚 Courier Management System - Complete Code Guide</h1>
+        
+        <h2>📋 System Overview</h2>
+        <p>This is a full-stack courier management system with <strong>Angular 17 Frontend</strong> and <strong>Spring Boot 3 Backend</strong>. It serves two user types: Customers (who book courier services) and Officers (who manage the system).</p>
+
+        <h2>🏗️ System Architecture</h2>
+        <div class="flow-diagram">
+            <strong>System Flow:</strong><br>
+            User Browser → Angular Frontend → Spring Boot Backend → H2 Database
+        </div>
+
+        <h2>🖥️ Frontend (Angular) - How It Works</h2>
+        
+        <h3>Key Concepts</h3>
+        <ul>
+            <li><strong>Components:</strong> Reusable UI pieces (like building blocks)</li>
+            <li><strong>Services:</strong> Handle data and API communication</li>
+            <li><strong>Routing:</strong> Navigation between different pages</li>
+            <li><strong>Guards:</strong> Protect routes based on user authentication</li>
+        </ul>
+
+        <h3>Main Component Structure</h3>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/components/</span>
+├── auth/           # Login/Register components
+├── customer/       # Customer-specific features
+├── officer/        # Officer-specific features
+├── shared/         # Common components (navbar, etc.)
+└── landing/        # Home page component
+        </div>
+
+        <h3>Key Service Files</h3>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/services/</span>
+├── auth.service.ts           # Handles login/logout
+├── booking.service.ts        # Manages courier bookings
+├── payment.service.ts        # Handles payments
+├── tracking.service.ts       # Package tracking
+└── feedback.service.ts       # Customer feedback
+        </div>
+
+        <h3>Navigation & Routing</h3>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/app.routes.ts</span>
+export const routes: Routes = [
+  { path: '', redirectTo: '/landing', pathMatch: 'full' },
+  { path: 'login', loadComponent: () => import('./components/auth/login/login.component') },
+  { path: 'customer/dashboard', loadComponent: () => import('./components/customer/dashboard/customer-dashboard.component') },
+  { path: 'officer/dashboard', loadComponent: () => import('./components/officer/dashboard/officer-dashboard.component') }
+];
+        </div>
+
+        <h2>⚙️ Backend (Spring Boot) - How It Works</h2>
+        
+        <h3>Key Concepts</h3>
+        <ul>
+            <li><strong>Controllers:</strong> Handle HTTP requests from frontend</li>
+            <li><strong>Services:</strong> Contain business logic</li>
+            <li><strong>Repositories:</strong> Handle database operations</li>
+            <li><strong>Models:</strong> Define data structure</li>
+        </ul>
+
+        <h3>Main Package Structure</h3>
+        <div class="code-block">
+<span class="file-path">backend/src/main/java/com/courier/</span>
+├── controller/     # REST API endpoints
+├── service/        # Business logic
+├── repository/     # Data access layer
+├── model/          # Data entities
+├── dto/            # Data transfer objects
+└── config/         # Configuration classes
+        </div>
+
+        <h3>Key Controllers</h3>
+        <div class="code-block">
+<span class="file-path">backend/src/main/java/com/courier/controller/</span>
+├── AuthController.java           # Login/Register
+├── BookingController.java        # Manage bookings
+├── PaymentController.java        # Handle payments
+├── TrackingController.java       # Package tracking
+└── FeedbackController.java       # Customer feedback
+        </div>
+
+        <h3>Data Models</h3>
+        <div class="code-block">
+<span class="file-path">backend/src/main/java/com/courier/model/</span>
+├── Customer.java          # Customer information
+├── Booking.java           # Courier booking details
+├── Payment.java           # Payment records
+├── Feedback.java          # Customer feedback
+└── ParcelStatus.java      # Package status tracking
+        </div>
+
+        <h2>🗄️ Database & Data Flow</h2>
+        
+        <h3>Database Type</h3>
+        <div class="code-block">
+<span class="file-path>backend/src/main/resources/application.properties</span>
+// =====================================================
+// DATABASE CONFIGURATION - H2 In-Memory Database
+// =====================================================
+// This configuration sets up the database connection
+// H2 is an in-memory database perfect for development
+// =====================================================
+
+# Database connection settings
+spring.datasource.url=jdbc:h2:mem:courierdb
+# jdbc:h2:mem:courierdb = Connect to H2 in-memory database named 'courierdb'
+# In-memory means data is stored in RAM, not on disk
+
+spring.datasource.driverClassName=org.h2.Driver
+# H2 database driver for Java
+
+spring.datasource.username=sa
+# Default username for H2 database
+
+spring.datasource.password=
+# No password required for development
+
+# H2 Console settings (for viewing database in browser)
+spring.h2.console.enabled=true
+# Enable H2 console at http://localhost:8080/h2-console
+
+spring.h2.console.path=/h2-console
+# URL path for H2 console
+
+# JPA/Hibernate settings
+spring.jpa.database-platform=org.hibernate.dialect.H2Dialect
+# Tell Hibernate this is an H2 database
+
+spring.jpa.hibernate.ddl-auto=create-drop
+# create-drop = Create tables on startup, drop them on shutdown
+# This means data is lost when server restarts (development only)
+
+spring.jpa.show-sql=true
+# Show SQL queries in console for debugging
+
+# =====================================================
+// IMPORTANT NOTES ABOUT H2 DATABASE
+// =====================================================
+// 1. Data is stored in RAM (Random Access Memory)
+// 2. Data is lost when server restarts
+// 3. Perfect for development and testing
+// 4. Not suitable for production (use MySQL/PostgreSQL instead)
+// 5. H2 Console allows viewing data in browser during development
+        </div>
+
+        <h3>Data Flow Process</h3>
+        <div class="flow-diagram">
+            <strong>Complete Data Flow:</strong><br>
+            1. User action → 2. Angular sends request → 3. Spring Boot processes → 4. Database operation → 5. Response back to Angular → 6. UI updates
+        </div>
+
+        <h3>Key Database Tables</h3>
+        <table>
+            <tr><th>Table</th><th>Purpose</th><th>Key Fields</th></tr>
+            <tr><td>customers</td><td>Customer information</td><td>id, name, email, phone</td></tr>
+            <tr><td>bookings</td><td>Courier bookings</td><td>id, customer_id, pickup_address, delivery_address</td></tr>
+            <tr><td>payments</td><td>Payment records</td><td>id, booking_id, amount, status</td></tr>
+            <tr><td>feedback</td><td>Customer feedback</td><td>id, booking_id, rating, comment</td></tr>
+        </table>
+
+        <h2>🔐 Authentication & Security</h2>
+        
+        <h3>How Authentication Works</h3>
+        <ol>
+            <li>User enters username/password</li>
+            <li>System validates credentials</li>
+            <li>If valid, creates JWT token</li>
+            <li>Token stored in browser localStorage</li>
+            <li>Token sent with every request</li>
+        </ol>
+
+        <h3>JWT Token System</h3>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/services/auth.service.ts</span>
+// Token storage and retrieval
+getCurrentUser(): any {
+  const customerToken = localStorage.getItem('customer_token');
+  const officerToken = localStorage.getItem('officer_token');
+  
+  if (customerToken && !officerToken) {
+    const customerUser = localStorage.getItem('customer_user');
+    return customerUser ? JSON.parse(customerUser) : null;
+  }
+  // More logic for officer tokens...
+}
+        </div>
+
+        <h3>Role-Based Access</h3>
+        <ul>
+            <li><strong>Customer Role:</strong> Access to customer features only</li>
+            <li><strong>Officer Role:</strong> Access to officer features only</li>
+            <li><strong>Route Guards:</strong> Protect pages based on user role</li>
+        </ul>
+
+        <h2>🧭 Navigation & UI Components - How Frontend Code Actually Works</h2>
+        
+        <h3>Navigation Structure</h3>
+        <div class="flow-diagram">
+            <strong>Application Navigation:</strong><br>
+            Landing Page → Login/Register → Customer Dashboard OR Officer Dashboard<br>
+            Each dashboard has its own navigation menu with relevant features
+        </div>
+
+        <h3>Most Used Frontend Methods & How They Work</h3>
+        
+        <h4>1. Component Lifecycle Methods - Explained Step by Step</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/components/shared/navbar.component.ts</span>
+// =====================================================
+// NAVBAR COMPONENT - Main Navigation Component
+// =====================================================
+// This component handles all navigation in the application
+// It can show different types of navigation based on user role
+// =====================================================
+
+export class NavbarComponent implements OnInit {
+  
+  // =====================================================
+  // INPUT PROPERTIES - Set by parent components
+  // =====================================================
+  // These properties tell the navbar what type of navigation to show
+  @Input() type: 'landing' | 'customer' | 'officer' = 'landing';
+  // 'landing' = Public landing page navigation (top bar)
+  // 'customer' = Customer dashboard navigation (left sidebar)
+  // 'officer' = Officer dashboard navigation (left sidebar)
+  
+  @Input() theme: 'landing' | 'customer' | 'officer' = 'landing';
+  // Theme determines the color scheme and styling
+  // Customer theme uses cyan colors, Officer theme uses orange colors
+  
+  // =====================================================
+  // COMPONENT STATE PROPERTIES
+  // =====================================================
+  currentUser: any;                    // Stores information about the logged-in user
+  isSidebarOpen: boolean = true;       // Controls whether sidebar is expanded or collapsed
+  
+  // =====================================================
+  // CONSTRUCTOR - Runs when component is first created
+  // =====================================================
+  constructor(
+    private router: Router,           // Handles navigation between pages
+    private authService: AuthService, // Manages user authentication
+    private sidebarService: SidebarService // Controls sidebar open/close state
+  ) {
+    // When component is created, immediately get the current user
+    // This ensures we know who is logged in right away
+    this.currentUser = this.authService.getCurrentUser();
+  }
+
+  // =====================================================
+  // ngOnInit - Runs after component is fully initialized
+  // =====================================================
+  ngOnInit(): void {
+    // This method runs after the component is completely set up
+    // It's the perfect place to load data and set up subscriptions
+    
+    // Get current user information again (in case it changed)
+    this.currentUser = this.authService.getCurrentUser();
+    
+    // =====================================================
+    // SUBSCRIBE TO SIDEBAR STATE CHANGES
+    // =====================================================
+    // This creates a "listener" that watches for sidebar changes
+    // Whenever the sidebar state changes, this code runs automatically
+    this.sidebarService.sidebarState$.subscribe(state => {
+      // Update our local sidebar state to match the service
+      this.isSidebarOpen = state.isOpen;
+      
+      // This ensures the navbar always shows the correct sidebar state
+      // even if it's changed from another component
+    });
+  }
+
+  // =====================================================
+  // USER INTERACTION METHODS
+  // =====================================================
+  
+  // Method called when user clicks the sidebar toggle button
+  toggleSidebar() {
+    // Tell the sidebar service to switch between open/closed
+    this.sidebarService.toggleSidebar();
+    // The service will then notify all components about the change
+    // including this one through the subscription above
+  }
+
+  // Method called when user clicks the logout button
+  logout() {
+    // Check what type of user is logging out
+    if (this.type === 'customer') {
+      // If it's a customer, clear customer authentication
+      this.authService.logoutByRole('CUSTOMER');
+    } else if (this.type === 'officer') {
+      // If it's an officer, clear officer authentication
+      this.authService.logoutByRole('OFFICER');
+    }
+    
+    // After logout, redirect user to the home page
+    this.router.navigate(['/']);
+    // The '/' means the root/home page of the application
+  }
+}
+        </div>
+
+        <h4>2. Service Methods for Data Handling - Authentication Service</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/services/auth.service.ts</span>
+// =====================================================
+// AUTHENTICATION SERVICE - Manages User Login/Logout
+// =====================================================
+// This service handles all authentication-related operations
+// It communicates with the backend API and manages user sessions
+// =====================================================
+
+@Injectable({
+  providedIn: 'root'  // Makes this service available throughout the entire application
+})
+export class AuthService {
+  
+  // =====================================================
+  // API CONFIGURATION
+  // =====================================================
+  private baseUrl = 'http://localhost:8080/api/auth';
+  // This is the backend server address where authentication API calls go
+  
+  // =====================================================
+  // CONSTRUCTOR - Dependencies Injection
+  // =====================================================
+  constructor(private http: HttpClient) { }
+  // HttpClient is Angular's tool for making HTTP requests to servers
+  
+  // =====================================================
+  // USER LOGIN METHOD - Handles User Authentication
+  // =====================================================
+  // This method is called when a user tries to log in
+  // It sends login credentials to the backend and processes the response
+  login(loginRequest: LoginRequest): Observable<AuthResponse> {
+    
+    // Send POST request to backend login endpoint
+    return this.http.post<AuthResponse>(`${this.baseUrl}/login`, loginRequest)
+      .pipe(
+        // =====================================================
+        // SUCCESS HANDLING - What happens when login succeeds
+        // =====================================================
+        tap(response => {
+          // 'tap' runs code without changing the response
+          // Store the authentication token in browser's local storage
+          localStorage.setItem('customer_token', response.token);
+          // Store user information for easy access
+          localStorage.setItem('customer_user', JSON.stringify(response.user));
+          
+          // localStorage is like a safe box in the browser that persists data
+          // even when the user refreshes the page
+        }),
+        
+        // =====================================================
+        // ERROR HANDLING - What happens when login fails
+        // =====================================================
+        catchError(error => {
+          // 'catchError' handles any errors that occur during the request
+          // Log the error for debugging
+          console.error('Login failed:', error);
+          // Return the error so the calling component can handle it
+          return throwError(() => error);
+        })
+      );
+  }
+
+  // =====================================================
+  // AUTHENTICATION CHECK - Verifies if User is Logged In
+  // =====================================================
+  // This method checks if there are valid tokens stored
+  // Returns true if user is authenticated, false otherwise
+  isAuthenticated(): boolean {
+    // Check if customer token exists
+    const customerToken = localStorage.getItem('customer_token');
+    // Check if officer token exists
+    const officerToken = localStorage.getItem('officer_token');
+    
+    // Return true if either token exists, false if neither exists
+    // The !! converts the token to a boolean value
+    return !!(customerToken || officerToken);
+  }
+
+  // =====================================================
+  // GET CURRENT USER - Retrieves Logged-in User Information
+  // =====================================================
+  // This method returns the currently logged-in user's details
+  // It determines which type of user is logged in and returns appropriate data
+  getCurrentUser(): any {
+    // Get stored tokens
+    const customerToken = localStorage.getItem('customer_token');
+    const officerToken = localStorage.getItem('officer_token');
+    
+    // =====================================================
+    // CUSTOMER USER LOGIC
+    // =====================================================
+    if (customerToken && !officerToken) {
+      // If only customer token exists, user is a customer
+      const customerUser = localStorage.getItem('customer_user');
+      // Parse the stored JSON string back to an object
+      return customerUser ? JSON.parse(customerUser) : null;
+    }
+    
+    // =====================================================
+    // OFFICER USER LOGIC (similar to customer)
+    // =====================================================
+    else if (officerToken && !customerToken) {
+      const officerUser = localStorage.getItem('officer_user');
+      return officerUser ? JSON.parse(officerUser) : null;
+    }
+    
+    // =====================================================
+    // MULTIPLE TOKENS LOGIC - Handle edge cases
+    // =====================================================
+    else if (customerToken && officerToken) {
+      // If both tokens exist, determine user based on current route
+      const currentRoute = window.location.pathname;
+      
+      if (currentRoute.startsWith('/officer')) {
+        // User is on officer page, return officer data
+        const officerUser = localStorage.getItem('officer_user');
+        return officerUser ? JSON.parse(officerUser) : null;
+      } else {
+        // User is on customer page, return customer data
+        const customerUser = localStorage.getItem('customer_user');
+        return customerUser ? JSON.parse(customerUser) : null;
+      }
+    }
+    
+    // No tokens found - user is not logged in
+    return null;
+  }
+}
+        </div>
+
+        <h4>3. Router Navigation Methods - How Page Navigation Works</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/components/shared/navbar.component.ts</span>
+// =====================================================
+// ROUTER NAVIGATION METHODS - Page Navigation Control
+// =====================================================
+// These methods handle navigation between different pages
+// They use Angular's Router service to change the current page
+// =====================================================
+
+export class NavbarComponent {
+  
+  // =====================================================
+  // CONSTRUCTOR - Inject Router Service
+  // =====================================================
+  constructor(private router: Router) {}
+  // Router is Angular's navigation service
+  // It handles URL changes and page transitions
+  
+  // =====================================================
+  // NAVIGATION METHODS - Move Between Pages
+  // =====================================================
+  
+  // Method called when user clicks "Login" button
+  navigateToLogin() {
+    // Navigate to the login page
+    this.router.navigate(['/login']);
+    // The array ['/login'] represents the URL path
+    // This will change the browser URL to /login and load the login component
+  }
+
+  // Method called when user clicks "Register" button
+  navigateToRegister() {
+    // Navigate to the registration page
+    this.router.navigate(['/register']);
+    // Changes URL to /register and loads the registration component
+  }
+
+  // Method called when user clicks "Home" button
+  navigateToHome() {
+    // Navigate to the landing/home page
+    this.router.navigate(['/landing']);
+    // Changes URL to /landing and loads the landing page component
+  }
+
+  // =====================================================
+  // SCROLL METHODS - Smooth Scrolling Within Pages
+  // =====================================================
+  
+  // Method to smoothly scroll to the features section
+  scrollToFeatures() {
+    // Find the element with ID 'features' on the current page
+    const featuresElement = document.getElementById('features');
+    
+    // If the element exists, scroll to it smoothly
+    if (featuresElement) {
+      featuresElement.scrollIntoView({ 
+        behavior: 'smooth'  // Creates smooth scrolling animation
+      });
+    }
+    // The ?. is called "optional chaining" - it safely checks if element exists
+  }
+
+  // Method to scroll to services section
+  scrollToServices() {
+    const servicesElement = document.getElementById('services');
+    if (servicesElement) {
+      servicesElement.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  // Method to scroll to contact section
+  scrollToContact() {
+    const contactElement = document.getElementById('contact');
+    if (contactElement) {
+      servicesElement.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  // =====================================================
+  // ADVANCED NAVIGATION - With Parameters and State
+  // =====================================================
+  
+  // Navigate to customer dashboard with user data
+  navigateToCustomerDashboard() {
+    this.router.navigate(['/customer/dashboard'], {
+      // Pass additional data to the destination component
+      state: { 
+        user: this.currentUser,
+        lastLogin: new Date()
+      }
+    });
+  }
+
+  // Navigate to officer dashboard with role information
+  navigateToOfficerDashboard() {
+    this.router.navigate(['/officer/dashboard'], {
+      state: { 
+        role: 'OFFICER',
+        permissions: ['CREATE_BOOKING', 'UPDATE_STATUS', 'VIEW_ALL_BOOKINGS']
+      }
+    });
+  }
+}
+        </div>
+
+        <h3>How CSS and Styling Actually Work</h3>
+        
+        <h4>1. Component-Specific Styling - CSS Explained Step by Step</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/components/shared/navbar.component.ts</span>
+@Component({
+  selector: 'app-navbar',
+  styles: [`
+    // =====================================================
+    // LANDING PAGE NAVBAR STYLES (Top Navigation Bar)
+    // =====================================================
+    // This is the navigation bar that appears at the top of the landing page
+    // It's fixed to the top so it stays visible when scrolling
+    
+    .navbar {
+      position: fixed;        // Sticks to the top of the screen
+      top: 0;                 // Position at the very top
+      left: 0;                // Start from the left edge
+      right: 0;               // Extend to the right edge
+      z-index: 1000;          // Ensures navbar appears above other content
+      transition: all 0.3s ease; // Smooth transitions for all property changes
+    }
+
+    // =====================================================
+    // THEME-SPECIFIC NAVBAR STYLES
+    // =====================================================
+    
+    .navbar.landing {
+      // Landing page theme - semi-transparent black with blur effect
+      background: rgba(0, 0, 0, 0.95);  // 95% black, 5% transparent
+      backdrop-filter: blur(10px);       // Creates a modern glass-like blur effect
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1); // Subtle white border
+    }
+
+    .navbar.customer {
+      // Customer theme - dark gradient with cyan accent
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+      // Creates a diagonal gradient from dark gray to lighter gray
+      border-bottom: 2px solid #00bcd4; // Cyan accent color for customer identity
+    }
+
+    .navbar.officer {
+      // Officer theme - dark gradient with orange accent
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+      // Same gradient as customer but different accent color
+      border-bottom: 2px solid #ff6b35; // Orange accent color for officer identity
+    }
+
+    // =====================================================
+    // LEFT NAVIGATION SIDEBAR STYLES
+    // =====================================================
+    // This is the sidebar that appears on the left for customer/officer dashboards
+    
+    .left-nav-sidebar {
+      width: 280px;           // Full sidebar width when expanded
+      height: 100%;           // Full height of the screen
+      background: linear-gradient(180deg, #1a1a1a 0%, #2d2d2d 100%);
+      // Vertical gradient from top to bottom
+      transition: all 0.3s ease; // Smooth transition for width changes
+    }
+
+    .left-nav-sidebar.sidebar-closed {
+      width: 64px;            // Collapsed sidebar width (icon-only view)
+      // This creates the collapsible sidebar effect
+    }
+
+    // =====================================================
+    // NAVIGATION ITEM STYLES
+    // =====================================================
+    // Individual navigation menu items (Dashboard, Booking, etc.)
+    
+    .nav-item {
+      display: flex;          // Use flexbox for layout
+      align-items: center;    // Center items vertically
+      padding: 16px 24px;     // Space around content (top/bottom, left/right)
+      color: #b0b0b0;         // Default text color (light gray)
+      transition: all 0.3s ease; // Smooth transitions for all changes
+      border-left: 3px solid transparent; // Invisible left border (for hover effect)
+    }
+
+    // =====================================================
+    // INTERACTIVE STATES - Hover and Active
+    // =====================================================
+    
+    .nav-item:hover {
+      // What happens when user hovers over navigation item
+      background: rgba(255, 255, 255, 0.05); // Subtle white background
+      color: #fff;            // White text for better contrast
+      border-left-color: rgba(255, 255, 255, 0.3); // Visible left border
+    }
+
+    .nav-item.active {
+      // What happens when navigation item is currently selected
+      background: rgba(255, 255, 255, 0.1); // More visible white background
+      color: #fff;            // White text
+      border-left-color: #00bcd4; // Cyan left border for customer theme
+      // Note: Officer theme will override this with orange color
+    }
+
+    // =====================================================
+    // OFFICER THEME OVERRIDES
+    // =====================================================
+    
+    .nav-item.active[routerLink*="officer"] {
+      // Special styling for officer navigation items when active
+      border-left-color: #ff6b35; // Orange accent for officer theme
+    }
+  `]
+})
+        </div>
+
+        <h4>2. Responsive Design & Media Queries - Mobile-First Approach</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/components/shared/navbar.component.ts</span>
+// =====================================================
+// RESPONSIVE DESIGN - Making the App Work on All Devices
+// =====================================================
+// Media queries allow us to change styles based on screen size
+// This ensures the app looks good on phones, tablets, and computers
+// =====================================================
+
+// =====================================================
+// TABLET AND SMALL LAPTOP STYLES (768px and below)
+// =====================================================
+@media (max-width: 768px) {
+  // When screen width is 768px or less (tablets and phones)
+  
+  .left-nav-sidebar {
+    width: 100%;              // Take full width of screen
+    position: fixed;          // Fix position so it doesn't scroll
+    top: 0;                   // Start from top of screen
+    left: 0;                  // Start from left edge
+    z-index: 1001;            // Higher than other elements
+    // This makes the sidebar cover the entire screen on mobile
+  }
+
+  .left-nav-sidebar.sidebar-closed {
+    transform: translateX(-100%); // Move sidebar completely off-screen to the left
+    width: 100%;              // Keep full width for smooth animation
+    // This creates a slide-out effect where sidebar disappears off-screen
+  }
+
+  .top-toolbar {
+    left: 0;                  // Reset left position
+    right: 0;                 // Reset right position
+    // This ensures the toolbar spans the full width on mobile
+  }
+}
+
+// =====================================================
+// MOBILE PHONE STYLES (480px and below)
+// =====================================================
+@media (max-width: 480px) {
+  // When screen width is 480px or less (small phones)
+  
+  .left-nav-sidebar .sidebar-header {
+    padding: 16px;            // Reduce padding to save space
+    // Smaller screens need more compact layouts
+  }
+
+  .nav-item {
+    padding: 12px 16px;       // Reduce padding for navigation items
+    // This makes items more compact on small screens
+  }
+
+  .navbar-links {
+    gap: 4px;                 // Reduce gap between buttons
+    // Smaller gaps save horizontal space
+  }
+  
+  .navbar-links button {
+    font-size: 12px;          // Smaller font size for buttons
+    padding: 6px 12px;        // Reduce button padding
+    // Smaller buttons fit better on mobile screens
+  }
+  
+  .brand-text {
+    font-size: 16px;          // Smaller brand text
+    // Prevents text from being too large on small screens
+  }
+}
+
+// =====================================================
+// LARGE SCREEN STYLES (1200px and above)
+// =====================================================
+@media (min-width: 1200px) {
+  // When screen width is 1200px or more (large desktops)
+  
+  .left-nav-sidebar {
+    width: 320px;             // Slightly wider sidebar on large screens
+    // Large screens can accommodate more content
+  }
+  
+  .nav-item {
+    padding: 20px 32px;       // More generous padding on large screens
+    // Large screens can use more spacious layouts
+  }
+  
+  .brand-text {
+    font-size: 24px;          // Larger brand text on big screens
+    // Large screens can display larger text comfortably
+  }
+}
+
+// =====================================================
+// LANDSCAPE ORIENTATION STYLES (for mobile devices)
+// =====================================================
+@media (max-width: 768px) and (orientation: landscape) {
+  // When device is in landscape mode (sideways) on mobile
+  
+  .left-nav-sidebar {
+    height: 100vh;            // Full viewport height
+    // Landscape mode often has limited height
+  }
+  
+  .nav-item {
+    padding: 8px 16px;        // Even more compact padding
+    // Landscape mode needs very compact layouts
+  }
+}
+        </div>
+
+        <h4>3. CSS Animations & Transitions</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/components/shared/navbar.component.ts</span>
+/* Smooth transitions for all interactive elements */
+.nav-item {
+  transition: all 0.3s ease; /* Smooth transition for all changes */
+}
+
+.nav-item:hover {
+  transform: translateY(-1px); /* Slight upward movement on hover */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); /* Add shadow on hover */
+}
+
+.nav-item:active {
+  transform: scale(0.98); /* Slight scale down when clicked */
+}
+
+/* Sidebar toggle button animations */
+.sidebar-toggle-btn {
+  transition: all 0.3s ease;
+}
+
+.sidebar-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05); /* Scale up on hover */
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.sidebar-toggle-btn:active {
+  transform: scale(0.95); /* Scale down when clicked */
+}
+        </div>
+
+        <h3>How Navigation Actually Works</h3>
+        
+        <h4>1. Template Structure & Conditional Rendering</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/components/shared/navbar.component.ts</span>
+template: `
+  <!-- Landing page navigation (top) -->
+  <ng-container *ngIf="type === 'landing'">
+    <mat-toolbar [class]="'navbar ' + theme" class="navbar">
+      <div class="navbar-brand">
+        <mat-icon class="brand-icon">local_shipping</mat-icon>
+        <span class="brand-text">{{ brandText }}</span>
+      </div>
+      
+      <span class="spacer"></span>
+      
+      <div class="navbar-links">
+        <button mat-button (click)="navigateToHome()">Home</button>
+        <button mat-button (click)="navigateToLogin()" class="login-btn">Login</button>
+        <button mat-raised-button color="accent" (click)="navigateToRegister()" class="register-btn">Register</button>
+      </div>
+    </mat-toolbar>
+  </ng-container>
+
+  <!-- Customer and Officer navigation (left side) -->
+  <ng-container *ngIf="type === 'customer' || type === 'officer'">
+    <div class="left-nav-container">
+      <!-- Left Navigation Sidebar -->
+      <div class="left-nav-sidebar" [class]="'left-nav-sidebar ' + theme" [class.sidebar-closed]="!isSidebarOpen">
+        <!-- Sidebar content -->
+        <nav class="sidebar-nav">
+          <!-- Customer Navigation -->
+          <ng-container *ngIf="type === 'customer'">
+            <a mat-list-item routerLink="/customer/dashboard" routerLinkActive="active" class="nav-item">
+              <mat-icon matListItemIcon>dashboard</mat-icon>
+              <span matListItemTitle *ngIf="isSidebarOpen">Dashboard</span>
+            </a>
+            <!-- More customer navigation items... -->
+          </ng-container>
+
+          <!-- Officer Navigation -->
+          <ng-container *ngIf="type === 'officer'">
+            <a mat-list-item routerLink="/officer/dashboard" routerLinkActive="active" class="nav-item">
+              <mat-icon matListItemIcon>dashboard</mat-icon>
+              <span matListItemTitle *ngIf="isSidebarOpen">Dashboard</span>
+            </a>
+            <!-- More officer navigation items... -->
+          </ng-container>
+        </nav>
+      </div>
+    </div>
+  </ng-container>
+`
+        </div>
+
+        <h4>2. Dynamic Content & Data Binding</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/components/shared/navbar.component.ts</span>
+export class NavbarComponent {
+  // Input properties that parent components can set
+  @Input() type: 'landing' | 'customer' | 'officer' = 'landing';
+  @Input() theme: 'landing' | 'customer' | 'officer' = 'landing';
+  
+  // Dynamic properties that change based on component state
+  currentUser: any;
+  isSidebarOpen: boolean = true;
+
+  // Computed property that changes based on type
+  get brandText(): string {
+    switch (this.type) {
+      case 'customer':
+        return 'Customer Portal';
+      case 'officer':
+        return 'Officer Portal';
+      default:
+        return 'Courier Service';
+    }
+  }
+
+  // Method that updates user info when component initializes
+  ngOnInit(): void {
+    this.currentUser = this.authService.getCurrentUser();
+    
+    // Subscribe to sidebar state changes from service
+    this.sidebarService.sidebarState$.subscribe(state => {
+      this.isSidebarOpen = state.isOpen;
+    });
+  }
+}
+        </div>
+
+        <h4>3. Event Handling & User Interactions</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/components/shared/navbar.component.ts</span>
+export class NavbarComponent {
+  // Method called when user clicks sidebar toggle
+  toggleSidebar() {
+    this.sidebarService.toggleSidebar();
+  }
+
+  // Method called when user clicks navigation item
+  onNavItemClick() {
+    return true; // Allow navigation to proceed
+  }
+
+  // Method called when user clicks logout
+  logout() {
+    if (this.type === 'customer') {
+      this.authService.logoutByRole('CUSTOMER');
+    } else if (this.type === 'officer') {
+      this.authService.logoutByRole('OFFICER');
+    }
+    this.router.navigate(['/']); // Navigate to home page
+  }
+
+  // Methods for landing page navigation
+  navigateToLogin() {
+    this.router.navigate(['/login']);
+  }
+
+  navigateToRegister() {
+    this.router.navigate(['/register']);
+  }
+
+  navigateToHome() {
+    this.router.navigate(['/landing']);
+  }
+}
+        </div>
+
+        <h3>UI Components & Themes - How They Actually Work</h3>
+        <ul>
+            <li><strong>Angular Material:</strong> Pre-built UI components that provide consistent design</li>
+            <li><strong>Customer Theme:</strong> Dark theme with cyan accents (#00bcd4) for visual identity</li>
+            <li><strong>Officer Theme:</strong> Dark theme with orange accents (#ff6b35) for visual identity</li>
+            <li><strong>Responsive Design:</strong> CSS media queries that adapt layout for different screen sizes</li>
+        </ul>
+
+        <h2>🌐 API Communication & Data Flow</h2>
+        
+        <h3>HTTP Methods Used</h3>
+        <table>
+            <tr><th>Method</th><th>Purpose</th><th>Example</th></tr>
+            <tr><td>GET</td><td>Retrieve data</td><td>Get user profile, booking history</td></tr>
+            <tr><td>POST</td><td>Create new data</td><td>Create booking, user login</td></tr>
+            <tr><td>PUT</td><td>Update data</td><td>Update delivery status</td></tr>
+            <tr><td>DELETE</td><td>Remove data</td><td>Cancel booking</td></tr>
+        </table>
+
+        <h3>Complete Backend Workflow Example: Customer Booking Creation</h3>
+        <p>Let's trace how a customer booking flows through the entire backend system:</p>
+
+        <div class="flow-diagram">
+            <strong>Complete Backend Workflow for Customer Booking:</strong><br>
+            1. Frontend sends POST request → 2. Controller receives → 3. DTO validation → 4. Service processes → 5. Repository saves → 6. Database stores → 7. Response returns
+        </div>
+
+        <h4>Step-by-Step Backend Flow</h4>
+        
+        <div class="step">
+            <h5>Step 1: Controller Receives Request</h5>
+            <div class="code-block">
+<span class="file-path">backend/src/main/java/com/courier/controller/BookingController.java</span>
+// =====================================================
+// CONTROLLER LAYER - HTTP Request Handler
+// =====================================================
+// This class acts as a receptionist for the application
+// It receives HTTP requests and routes them to appropriate services
+// =====================================================
+
+@RestController                    // This class handles HTTP requests
+@RequestMapping("/api/bookings")  // All endpoints start with /api/bookings
+public class BookingController {
+    
+    @Autowired                    // Spring automatically provides this service
+    private BookingService bookingService;
+    
+    @PostMapping("/bookings")     // Handle POST requests to /api/bookings
+    public ResponseEntity<BookingResponse> createBooking(@RequestBody CreateBookingRequest request) {
+        // =====================================================
+        // REQUEST PROCESSING FLOW
+        // =====================================================
+        // 1. Controller receives HTTP POST request with booking data
+        // 2. @RequestBody automatically converts JSON to CreateBookingRequest object
+        // 3. Validates the incoming request using DTO annotations
+        // 4. Calls the appropriate service method to process business logic
+        
+        BookingResponse response = bookingService.createBooking(request);
+        
+        // 5. Returns HTTP 200 OK response with the created booking
+        return ResponseEntity.ok(response);
+    }
+    
+    // =====================================================
+    // OTHER CONTROLLER METHODS FOR DIFFERENT OPERATIONS
+    // =====================================================
+    
+    @GetMapping("/{id}")          // Handle GET requests to /api/bookings/{id}
+    public ResponseEntity<BookingResponse> getBooking(@PathVariable Long id) {
+        // Get booking by ID
+        BookingResponse response = bookingService.getBookingById(id);
+        return ResponseEntity.ok(response);
+    }
+    
+    @PutMapping("/{id}")          // Handle PUT requests to /api/bookings/{id}
+    public ResponseEntity<BookingResponse> updateBooking(@PathVariable Long id, @RequestBody UpdateBookingRequest request) {
+        // Update existing booking
+        BookingResponse response = bookingService.updateBooking(id, request);
+        return ResponseEntity.ok(response);
+    }
+}
+            </div>
+        </div>
+
+        <div class="step">
+            <h5>Step 2: DTO (Data Transfer Object) Validation</h5>
+            <div class="code-block">
+<span class="file-path">backend/src/main/java/com/courier/dto/CreateBookingRequest.java</span>
+// =====================================================
+// DTO (Data Transfer Object) - Data Validation Layer
+// =====================================================
+// DTOs act as data envelopes that ensure only valid, 
+// properly formatted data reaches the service layer
+// =====================================================
+
+public class CreateBookingRequest {
+    
+    // =====================================================
+    // REQUIRED FIELDS WITH VALIDATION ANNOTATIONS
+    // =====================================================
+    
+    @NotNull(message = "Customer ID is required")           // Must not be null
+    @Min(value = 1, message = "Customer ID must be positive") // Must be at least 1
+    private Long customerId;
+    
+    @NotBlank(message = "Pickup address is required")       // Must not be empty or just whitespace
+    @Size(min = 10, max = 200, message = "Pickup address must be between 10 and 200 characters")
+    private String pickupAddress;
+    
+    @NotBlank(message = "Delivery address is required")     // Must not be empty or just whitespace
+    @Size(min = 10, max = 200, message = "Delivery address must be between 10 and 200 characters")
+    private String deliveryAddress;
+    
+    @NotNull(message = "Package weight is required")         // Must not be null
+    @DecimalMin(value = "0.1", message = "Weight must be at least 0.1 kg")
+    @DecimalMax(value = "100.0", message = "Weight cannot exceed 100 kg")
+    private Double weight;
+    
+    @NotNull(message = "Delivery type is required")
+    @Enumerated(EnumType.STRING)                            // Store as string in database
+    private DeliveryType deliveryType;
+    
+    @NotNull(message = "Packing type is required")
+    @Enumerated(EnumType.STRING)
+    private PackingType packingType;
+    
+    // =====================================================
+    // OPTIONAL FIELDS
+    // =====================================================
+    
+    @Size(max = 500, message = "Special instructions cannot exceed 500 characters")
+    private String specialInstructions;
+    
+    @Email(message = "Invalid email format")                 // Must be valid email format
+    private String customerEmail;
+    
+    // =====================================================
+    // CONSTRUCTOR, GETTERS, AND SETTERS
+    // =====================================================
+    
+    // Default constructor (required by Spring)
+    public CreateBookingRequest() {}
+    
+    // Constructor with required fields
+    public CreateBookingRequest(Long customerId, String pickupAddress, String deliveryAddress, Double weight) {
+        this.customerId = customerId;
+        this.pickupAddress = pickupAddress;
+        this.deliveryAddress = deliveryAddress;
+        this.weight = weight;
+    }
+    
+    // Getters and setters for all fields
+    public Long getCustomerId() { return customerId; }
+    public void setCustomerId(Long customerId) { this.customerId = customerId; }
+    
+    public String getPickupAddress() { return pickupAddress; }
+    public void setPickupAddress(String pickupAddress) { this.pickupAddress = pickupAddress; }
+    
+    public String getDeliveryAddress() { return deliveryAddress; }
+    public void setDeliveryAddress(String deliveryAddress) { this.deliveryAddress = deliveryAddress; }
+    
+    public Double getWeight() { return weight; }
+    public void setWeight(Double weight) { this.weight = weight; }
+    
+    // Additional getters and setters...
+    
+    // =====================================================
+    // VALIDATION METHODS
+    // =====================================================
+    
+    // Custom validation method
+    @AssertTrue(message = "Pickup and delivery addresses cannot be the same")
+    public boolean isAddressesDifferent() {
+        return pickupAddress != null && deliveryAddress != null && 
+               !pickupAddress.equals(deliveryAddress);
+    }
+    
+    // Method to validate business rules
+    @AssertTrue(message = "Weight must be reasonable for courier service")
+    public boolean isWeightReasonable() {
+        return weight != null && weight > 0 && weight <= 100;
+    }
+}
+            </div>
+            <p><strong>What happens:</strong> DTOs are like data envelopes that ensure only valid, properly formatted data reaches the service layer. They use validation annotations to automatically check data quality before processing.</p>
+        </div>
+
+        <div class="step">
+            <h5>Step 3: Service Layer Business Logic</h5>
+            <div class="code-block">
+<span class="file-path">backend/src/main/java/com/courier/service/BookingService.java</span>
+// =====================================================
+// SERVICE LAYER - Business Logic & Orchestration
+// =====================================================
+// This layer contains all business rules, calculations,
+// and coordinates between different components
+// =====================================================
+
+@Service                          // Spring identifies this as a service component
+@Transactional                    // All methods run within database transaction
+public class BookingService {
+    
+    // =====================================================
+    // DEPENDENCY INJECTION - Spring provides these automatically
+    // =====================================================
+    
+    @Autowired                    // Spring automatically provides this repository
+    private BookingRepository bookingRepository;
+    
+    @Autowired
+    private CustomerRepository customerRepository;
+    
+    @Autowired
+    private PaymentService paymentService;        // For payment processing
+    
+    @Autowired
+    private NotificationService notificationService; // For sending notifications
+    
+    // =====================================================
+    // MAIN BUSINESS METHOD - Create New Booking
+    // =====================================================
+    
+    public BookingResponse createBooking(CreateBookingRequest request) {
+        // 1. VALIDATE CUSTOMER EXISTS
+        Customer customer = customerRepository.findById(request.getCustomerId())
+            .orElseThrow(() -> new CustomerNotFoundException("Customer not found with ID: " + request.getCustomerId()));
+        
+        // 2. VALIDATE BUSINESS RULES
+        validateBookingRequest(request, customer);
+        
+        // 3. CALCULATE SHIPPING COST
+        double shippingCost = calculateShippingCost(request.getWeight(), request.getDeliveryType(), request.getPackingType());
+        
+        // 4. CREATE BOOKING ENTITY
+        Booking booking = new Booking();
+        booking.setCustomer(customer);                    // Link to customer
+        booking.setPickupAddress(request.getPickupAddress());
+        booking.setDeliveryAddress(request.getDeliveryAddress());
+        booking.setWeight(request.getWeight());
+        booking.setDeliveryType(request.getDeliveryType());
+        booking.setPackingType(request.getPackingType());
+        booking.setShippingCost(shippingCost);
+        booking.setStatus(ParcelStatus.PENDING);          // Initial status
+        booking.setTrackingId(generateTrackingId());      // Generate unique tracking ID
+        booking.setCreatedAt(LocalDateTime.now());        // Set creation timestamp
+        booking.setSpecialInstructions(request.getSpecialInstructions());
+        
+        // 5. SAVE TO DATABASE VIA REPOSITORY
+        Booking savedBooking = bookingRepository.save(booking);
+        
+        // 6. SEND NOTIFICATIONS
+        notificationService.sendBookingConfirmation(customer, savedBooking);
+        
+        // 7. RETURN RESPONSE
+        return new BookingResponse(savedBooking);
+    }
+    
+    // =====================================================
+    // PRIVATE HELPER METHODS
+    // =====================================================
+    
+    private void validateBookingRequest(CreateBookingRequest request, Customer customer) {
+        // Check if customer has active bookings limit
+        long activeBookings = bookingRepository.countByCustomerIdAndStatusIn(
+            customer.getId(), 
+            Arrays.asList(ParcelStatus.PENDING, ParcelStatus.IN_TRANSIT)
+        );
+        
+        if (activeBookings >= 5) {
+            throw new BusinessRuleViolationException("Customer cannot have more than 5 active bookings");
+        }
+        
+        // Check if addresses are different
+        if (request.getPickupAddress().equals(request.getDeliveryAddress())) {
+            throw new BusinessRuleViolationException("Pickup and delivery addresses cannot be the same");
+        }
+        
+        // Check weight limits
+        if (request.getWeight() > 100.0) {
+            throw new BusinessRuleViolationException("Package weight cannot exceed 100 kg");
+        }
+    }
+    
+    private double calculateShippingCost(double weight, DeliveryType deliveryType, PackingType packingType) {
+        // =====================================================
+        // COST CALCULATION BREAKDOWN
+        // =====================================================
+        
+        double baseRate = 50.0;                          // Base courier charge
+        double weightCharge = weight * 0.02;             // ₹0.02 per gram
+        double deliveryCharge = getDeliveryCharge(deliveryType);
+        double packingCharge = getPackingCharge(packingType);
+        double adminFee = 50.0;                          // Administrative fee
+        
+        // Calculate subtotal
+        double subtotal = baseRate + weightCharge + deliveryCharge + packingCharge + adminFee;
+        
+        // Apply GST (18%)
+        double gst = subtotal * 0.18;
+        
+        // Return total cost
+        return Math.round((subtotal + gst) * 100.0) / 100.0; // Round to 2 decimal places
+    }
+    
+    private double getDeliveryCharge(DeliveryType deliveryType) {
+        switch (deliveryType) {
+            case STANDARD:   return 30.0;  // Standard delivery (3-5 days)
+            case EXPRESS:    return 80.0;  // Express delivery (1-2 days)
+            case SAME_DAY:   return 150.0; // Same day delivery
+            default:         return 30.0;  // Default to standard
+        }
+    }
+    
+    private double getPackingCharge(PackingType packingType) {
+        switch (packingType) {
+            case BASIC:      return 20.0;  // Basic packing
+            case PREMIUM:    return 50.0;  // Premium packing with extra protection
+            case GIFT:       return 80.0;  // Gift wrapping
+            default:         return 20.0;  // Default to basic
+        }
+    }
+    
+    private String generateTrackingId() {
+        // Generate unique tracking ID: CMS + timestamp + random number
+        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+        String random = String.format("%04d", new Random().nextInt(10000));
+        return "CMS" + timestamp + random;
+    }
+    
+    // =====================================================
+    // ADDITIONAL BUSINESS METHODS
+    // =====================================================
+    
+    public BookingResponse updateBookingStatus(Long bookingId, ParcelStatus newStatus) {
+        Booking booking = bookingRepository.findById(bookingId)
+            .orElseThrow(() -> new BookingNotFoundException("Booking not found"));
+        
+        // Validate status transition
+        validateStatusTransition(booking.getStatus(), newStatus);
+        
+        booking.setStatus(newStatus);
+        booking.setUpdatedAt(LocalDateTime.now());
+        
+        Booking updatedBooking = bookingRepository.save(booking);
+        
+        // Send status update notification
+        notificationService.sendStatusUpdate(booking.getCustomer(), updatedBooking);
+        
+        return new BookingResponse(updatedBooking);
+    }
+    
+    private void validateStatusTransition(ParcelStatus currentStatus, ParcelStatus newStatus) {
+        // Define valid status transitions
+        Map<ParcelStatus, List<ParcelStatus>> validTransitions = Map.of(
+            ParcelStatus.PENDING, Arrays.asList(ParcelStatus.CONFIRMED, ParcelStatus.CANCELLED),
+            ParcelStatus.CONFIRMED, Arrays.asList(ParcelStatus.PICKED_UP, ParcelStatus.CANCELLED),
+            ParcelStatus.PICKED_UP, Arrays.asList(ParcelStatus.IN_TRANSIT),
+            ParcelStatus.IN_TRANSIT, Arrays.asList(ParcelStatus.OUT_FOR_DELIVERY),
+            ParcelStatus.OUT_FOR_DELIVERY, Arrays.asList(ParcelStatus.DELIVERED),
+            ParcelStatus.DELIVERED, Arrays.asList() // Final status, no further transitions
+        );
+        
+        List<ParcelStatus> allowedTransitions = validTransitions.get(currentStatus);
+        if (allowedTransitions == null || !allowedTransitions.contains(newStatus)) {
+            throw new InvalidStatusTransitionException(
+                "Cannot transition from " + currentStatus + " to " + newStatus
+            );
+        }
+    }
+}
+            </div>
+            <p><strong>What happens:</strong> The service contains all the business rules - cost calculation, validation logic, and orchestrates the entire booking process. It's the brain of the application that makes business decisions.</p>
+        </div>
+
+        <div class="step">
+            <h5>Step 4: Repository Layer Database Operations</h5>
+            <div class="code-block">
+<span class="file-path">backend/src/main/java/com/courier/repository/BookingRepository.java</span>
+// =====================================================
+// REPOSITORY LAYER - Database Access & Query Management
+// =====================================================
+// This layer handles all database operations and queries
+// It's like a database librarian that knows how to find and store data
+// =====================================================
+
+@Repository                          // Spring identifies this as a repository component
+public interface BookingRepository extends JpaRepository<Booking, Long> {
+    
+    // =====================================================
+    // INHERITED JPA METHODS (automatically provided)
+    // =====================================================
+    // JPA provides these basic CRUD operations automatically:
+    // save(Booking)           - Save new or update existing booking
+    // findById(Long)          - Find booking by ID
+    // findAll()               - Get all bookings
+    // delete(Booking)         - Delete a booking
+    // count()                 - Count total bookings
+    // existsById(Long)        - Check if booking exists
+    
+    // =====================================================
+    // CUSTOM QUERY METHODS (Spring Data JPA generates SQL automatically)
+    // =====================================================
+    
+    // Find all bookings for a specific customer
+    List<Booking> findByCustomerId(Long customerId);
+    
+    // Find bookings by status (PENDING, IN_TRANSIT, DELIVERED, etc.)
+    List<Booking> findByStatus(ParcelStatus status);
+    
+    // Find bookings by customer ID and status
+    List<Booking> findByCustomerIdAndStatus(Long customerId, ParcelStatus status);
+    
+    // Find bookings by customer ID and multiple statuses
+    List<Booking> findByCustomerIdAndStatusIn(Long customerId, List<ParcelStatus> statuses);
+    
+    // Count bookings by customer ID and status
+    long countByCustomerIdAndStatusIn(Long customerId, List<ParcelStatus> statuses);
+    
+    // Find bookings created between two dates
+    List<Booking> findByCreatedAtBetween(LocalDateTime startDate, LocalDateTime endDate);
+    
+    // Find bookings by delivery type
+    List<Booking> findByDeliveryType(DeliveryType deliveryType);
+    
+    // Find bookings by weight range
+    List<Booking> findByWeightBetween(Double minWeight, Double maxWeight);
+    
+    // Find bookings by tracking ID (exact match)
+    Optional<Booking> findByTrackingId(String trackingId);
+    
+    // Find bookings containing specific text in addresses
+    List<Booking> findByPickupAddressContainingIgnoreCaseOrDeliveryAddressContainingIgnoreCase(
+        String pickupAddress, String deliveryAddress);
+    
+    // =====================================================
+    // CUSTOM SQL QUERIES (for complex operations)
+    // =====================================================
+    
+    // Find bookings by customer email using custom SQL
+    @Query("SELECT b FROM Booking b WHERE b.customer.email = :email")
+    List<Booking> findByCustomerEmail(@Param("email") String email);
+    
+    // Find bookings with total cost above a threshold
+    @Query("SELECT b FROM Booking b WHERE b.shippingCost > :minCost ORDER BY b.shippingCost DESC")
+    List<Booking> findByShippingCostAbove(@Param("minCost") Double minCost);
+    
+    // Get booking statistics by status
+    @Query("SELECT b.status, COUNT(b) FROM Booking b GROUP BY b.status")
+    List<Object[]> getBookingCountByStatus();
+    
+    // Find recent bookings with customer details
+    @Query("SELECT b, c.customerName, c.phone FROM Booking b JOIN b.customer c WHERE b.createdAt >= :since ORDER BY b.createdAt DESC")
+    List<Object[]> findRecentBookingsWithCustomerDetails(@Param("since") LocalDateTime since);
+    
+    // Custom native SQL query for complex reporting
+    @Query(value = """
+        SELECT 
+            DATE(b.created_at) as booking_date,
+            COUNT(*) as total_bookings,
+            SUM(b.shipping_cost) as total_revenue,
+            AVG(b.shipping_cost) as avg_cost
+        FROM bookings b 
+        WHERE b.created_at >= :start_date 
+        GROUP BY DATE(b.created_at) 
+        ORDER BY booking_date DESC
+        """, nativeQuery = true)
+    List<Object[]> getDailyBookingStatistics(@Param("start_date") LocalDate startDate);
+    
+    // =====================================================
+    // PAGINATION AND SORTING
+    // =====================================================
+    
+    // Find bookings with pagination and sorting
+    Page<Booking> findByCustomerId(Long customerId, Pageable pageable);
+    
+    // Find all bookings with custom sorting
+    List<Booking> findAllByOrderByCreatedAtDesc();
+    
+    // Find bookings by status with pagination
+    Page<Booking> findByStatus(ParcelStatus status, Pageable pageable);
+    
+    // =====================================================
+    // BULK OPERATIONS
+    // =====================================================
+    
+    // Update status for multiple bookings
+    @Modifying
+    @Query("UPDATE Booking b SET b.status = :newStatus, b.updatedAt = :updatedAt WHERE b.id IN :bookingIds")
+    int updateStatusForMultipleBookings(
+        @Param("newStatus") ParcelStatus newStatus,
+        @Param("updatedAt") LocalDateTime updatedAt,
+        @Param("bookingIds") List<Long> bookingIds
+    );
+    
+    // Delete old completed bookings
+    @Modifying
+    @Query("DELETE FROM Booking b WHERE b.status = 'DELIVERED' AND b.updatedAt < :cutoffDate")
+    int deleteOldDeliveredBookings(@Param("cutoffDate") LocalDateTime cutoffDate);
+}
+            </div>
+            <p><strong>What happens:</strong> The repository is like a database librarian - it knows how to save, find, and manage data in the database. It provides both simple and complex query methods for efficient data access.</p>
+        </div>
+
+        <div class="step">
+            <h5>Step 5: Model/Entity Definition</h5>
+            <div class="code-block">
+<span class="file-path">backend/src/main/java/com/courier/model/Booking.java</span>
+// =====================================================
+// MODEL/ENTITY LAYER - Database Table Structure
+// =====================================================
+// This class defines how the 'bookings' table looks in the database
+// It maps Java objects to database rows and defines relationships
+// =====================================================
+
+@Entity                              // This class represents a database table
+@Table(name = "bookings")            // Table name in the database
+public class Booking {
+    
+    // =====================================================
+    // PRIMARY KEY - Unique identifier for each booking
+    // =====================================================
+    
+    @Id                              // This field is the primary key
+    @GeneratedValue(strategy = GenerationType.IDENTITY)  // Auto-increment in database
+    private Long id;                 // Unique booking ID (1, 2, 3, etc.)
+    
+    // =====================================================
+    // RELATIONSHIPS - How this booking connects to other tables
+    // =====================================================
+    
+    @ManyToOne(fetch = FetchType.LAZY)                    // Many bookings can belong to one customer
+    @JoinColumn(name = "customer_id", nullable = false)   // Foreign key column name
+    private Customer customer;                             // Reference to customer who made this booking
+    
+    // =====================================================
+    // BASIC BOOKING INFORMATION
+    // =====================================================
+    
+    @Column(nullable = false, length = 500)               // Must have value, max 500 characters
+    private String pickupAddress;                         // Where to pick up the package
+    
+    @Column(nullable = false, length = 500)               // Must have value, max 500 characters
+    private String deliveryAddress;                       // Where to deliver the package
+    
+    @Column(nullable = false, precision = 8, scale = 2)   // Decimal with 8 total digits, 2 after decimal
+    private Double weight;                                // Package weight in kilograms
+    
+    @Column(nullable = false, precision = 10, scale = 2)  // Decimal for cost (e.g., 1234.56)
+    private Double shippingCost;                          // Total shipping cost
+    
+    // =====================================================
+    // ENUMERATED FIELDS - Predefined set of values
+    // =====================================================
+    
+    @Enumerated(EnumType.STRING)                         // Store as text in database
+    @Column(nullable = false)
+    private DeliveryType deliveryType;                    // STANDARD, EXPRESS, SAME_DAY
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PackingType packingType;                      // BASIC, PREMIUM, GIFT
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ParcelStatus status;                          // PENDING, CONFIRMED, IN_TRANSIT, etc.
+    
+    // =====================================================
+    // TRACKING AND TIMESTAMPS
+    // =====================================================
+    
+    @Column(name = "tracking_id", unique = true, length = 50)  // Unique tracking number
+    private String trackingId;                             // Generated tracking ID (e.g., CMS202412011234567890)
+    
+    @Column(name = "created_at", nullable = false)        // When booking was created
+    private LocalDateTime createdAt;                       // Timestamp of creation
+    
+    @Column(name = "updated_at")                          // When booking was last updated
+    private LocalDateTime updatedAt;                       // Timestamp of last update
+    
+    @Column(name = "estimated_delivery")                  // Expected delivery date
+    private LocalDateTime estimatedDelivery;               // Calculated delivery estimate
+    
+    // =====================================================
+    // ADDITIONAL DETAILS
+    // =====================================================
+    
+    @Column(name = "special_instructions", length = 1000) // Special handling instructions
+    private String specialInstructions;                    // Customer's special requests
+    
+    @Column(name = "package_description", length = 500)   // Description of package contents
+    private String packageDescription;                     // What's inside the package
+    
+    @Column(name = "insurance_amount", precision = 10, scale = 2)  // Insurance coverage amount
+    private Double insuranceAmount;                        // Optional insurance value
+    
+    // =====================================================
+    // CONSTRUCTORS
+    // =====================================================
+    
+    // Default constructor (required by JPA)
+    public Booking() {
+        this.createdAt = LocalDateTime.now();              // Set creation time automatically
+        this.status = ParcelStatus.PENDING;                // Set initial status
+    }
+    
+    // Constructor with required fields
+    public Booking(Customer customer, String pickupAddress, String deliveryAddress, Double weight) {
+        this();                                            // Call default constructor
+        this.customer = customer;
+        this.pickupAddress = pickupAddress;
+        this.deliveryAddress = deliveryAddress;
+        this.weight = weight;
+    }
+    
+    // =====================================================
+    // GETTERS AND SETTERS (required for JPA)
+    // =====================================================
+    
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    
+    public Customer getCustomer() { return customer; }
+    public void setCustomer(Customer customer) { this.customer = customer; }
+    
+    public String getPickupAddress() { return pickupAddress; }
+    public void setPickupAddress(String pickupAddress) { this.pickupAddress = pickupAddress; }
+    
+    public String getDeliveryAddress() { return deliveryAddress; }
+    public void setDeliveryAddress(String deliveryAddress) { this.deliveryAddress = deliveryAddress; }
+    
+    public Double getWeight() { return weight; }
+    public void setWeight(Double weight) { this.weight = weight; }
+    
+    public Double getShippingCost() { return shippingCost; }
+    public void setShippingCost(Double shippingCost) { this.shippingCost = shippingCost; }
+    
+    public DeliveryType getDeliveryType() { return deliveryType; }
+    public void setDeliveryType(DeliveryType deliveryType) { this.deliveryType = deliveryType; }
+    
+    public PackingType getPackingType() { return packingType; }
+    public void setPackingType(PackingType packingType) { this.packingType = packingType; }
+    
+    public ParcelStatus getStatus() { return status; }
+    public void setStatus(ParcelStatus status) { 
+        this.status = status;
+        this.updatedAt = LocalDateTime.now();              // Update timestamp when status changes
+    }
+    
+    public String getTrackingId() { return trackingId; }
+    public void setTrackingId(String trackingId) { this.trackingId = trackingId; }
+    
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+    
+    public LocalDateTime getEstimatedDelivery() { return estimatedDelivery; }
+    public void setEstimatedDelivery(LocalDateTime estimatedDelivery) { this.estimatedDelivery = estimatedDelivery; }
+    
+    public String getSpecialInstructions() { return specialInstructions; }
+    public void setSpecialInstructions(String specialInstructions) { this.specialInstructions = specialInstructions; }
+    
+    public String getPackageDescription() { return packageDescription; }
+    public void setPackageDescription(String packageDescription) { this.packageDescription = packageDescription; }
+    
+    public Double getInsuranceAmount() { return insuranceAmount; }
+    public void setInsuranceAmount(Double insuranceAmount) { this.insuranceAmount = insuranceAmount; }
+    
+    // =====================================================
+    // BUSINESS LOGIC METHODS
+    // =====================================================
+    
+    // Check if booking can be cancelled
+    public boolean canBeCancelled() {
+        return status == ParcelStatus.PENDING || status == ParcelStatus.CONFIRMED;
+    }
+    
+    // Check if booking is active (not delivered or cancelled)
+    public boolean isActive() {
+        return status != ParcelStatus.DELIVERED && status != ParcelStatus.CANCELLED;
+    }
+    
+    // Calculate days since creation
+    public long getDaysSinceCreation() {
+        return ChronoUnit.DAYS.between(createdAt, LocalDateTime.now());
+    }
+    
+    // Check if delivery is overdue
+    public boolean isDeliveryOverdue() {
+        return estimatedDelivery != null && LocalDateTime.now().isAfter(estimatedDelivery);
+    }
+    
+    // =====================================================
+    // OVERRIDE METHODS
+    // =====================================================
+    
+    @Override
+    public String toString() {
+        return "Booking{" +
+                "id=" + id +
+                ", trackingId='" + trackingId + '\'' +
+                ", status=" + status +
+                ", customer=" + (customer != null ? customer.getCustomerName() : "null") +
+                ", pickupAddress='" + pickupAddress + '\'' +
+                ", deliveryAddress='" + deliveryAddress + '\'' +
+                ", weight=" + weight +
+                ", shippingCost=" + shippingCost +
+                '}';
+    }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Booking booking = (Booking) o;
+        return Objects.equals(id, booking.id) && Objects.equals(trackingId, booking.trackingId);
+    }
+    
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, trackingId);
+    }
+}
+            </div>
+            <p><strong>What happens:</strong> The model defines the database table structure and relationships between different entities. It maps Java objects to database rows and provides business logic methods.</p>
+        </div>
+
+        <h4>Configuration Files Role</h4>
+        <div class="code-block">
+<span class="file-path">backend/src/main/java/com/courier/config/</span>
+// =====================================================
+// CONFIGURATION FILES - Application Settings & Behavior
+// =====================================================
+// These files define how the application behaves,
+// connects to databases, and handles security
+// =====================================================
+
+├── SecurityConfig.java          # Defines authentication rules and security policies
+├── DatabaseConfig.java          # Database connection settings and connection pool
+├── CorsConfig.java             # Cross-origin resource sharing (frontend-backend communication)
+├── JwtConfig.java              # JWT token configuration and expiration settings
+├── SwaggerConfig.java          # API documentation configuration
+└── LoggingConfig.java          # Application logging configuration
+        </div>
+
+        <h4>Configuration Example: Security Configuration</h4>
+        <div class="code-block">
+<span class="file-path">backend/src/main/java/com/courier/config/SecurityConfig.java</span>
+// =====================================================
+// SECURITY CONFIGURATION - Authentication & Authorization
+// =====================================================
+// This class defines who can access what in the application
+// =====================================================
+
+@Configuration                      // Spring identifies this as a configuration class
+@EnableWebSecurity                 // Enable Spring Security features
+public class SecurityConfig {
+    
+    @Autowired
+    private JwtAuthenticationFilter jwtAuthFilter;        // Custom JWT filter
+    
+    @Bean                           // Spring will use this method to create security configuration
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        
+        http
+            // =====================================================
+            // CORS CONFIGURATION - Allow frontend to communicate
+            // =====================================================
+            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            
+            // =====================================================
+            // CSRF PROTECTION - Prevent cross-site request forgery
+            // =====================================================
+            .csrf(csrf -> csrf.disable())                 // Disable for REST API
+            
+            // =====================================================
+            // AUTHORIZATION RULES - Define access permissions
+            // =====================================================
+            .authorizeHttpRequests(auth -> auth
+                // Public endpoints (no authentication required)
+                .requestMatchers("/api/auth/**").permitAll()           // Login/register
+                .requestMatchers("/api/public/**").permitAll()         // Public information
+                .requestMatchers("/swagger-ui/**").permitAll()         // API documentation
+                
+                // Customer endpoints (require customer authentication)
+                .requestMatchers("/api/customer/**").hasRole("CUSTOMER")
+                
+                // Officer endpoints (require officer authentication)
+                .requestMatchers("/api/officer/**").hasRole("OFFICER")
+                
+                // Admin endpoints (require admin authentication)
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                
+                // All other requests require authentication
+                .anyRequest().authenticated()
+            )
+            
+            // =====================================================
+            // SESSION MANAGEMENT - How sessions are handled
+            // =====================================================
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS) // No server-side sessions
+            )
+            
+            // =====================================================
+            // AUTHENTICATION FILTERS - Custom JWT processing
+            // =====================================================
+            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+            
+            // =====================================================
+            // EXCEPTION HANDLING - Custom error responses
+            // =====================================================
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint(new JwtAuthenticationEntryPoint())
+                .accessDeniedHandler(new JwtAccessDeniedHandler())
+            );
+        
+        return http.build();
+    }
+    
+    // =====================================================
+    // CORS CONFIGURATION - Allow frontend domain
+    // =====================================================
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        
+        // Allow requests from frontend domain
+        configuration.setAllowedOrigins(Arrays.asList("http://localhost:4200", "https://yourdomain.com"));
+        
+        // Allow common HTTP methods
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        
+        // Allow common headers
+        configuration.setAllowedHeaders(Arrays.asList("*"));
+        
+        // Allow credentials (cookies, authorization headers)
+        configuration.setAllowCredentials(true);
+        
+        // How long to cache preflight requests
+        configuration.setMaxAge(3600L);
+        
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
+    
+    // =====================================================
+    // PASSWORD ENCODER - How passwords are encrypted
+    // =====================================================
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();                // Industry standard encryption
+    }
+    
+    // =====================================================
+    // AUTHENTICATION MANAGER - How authentication is processed
+    // =====================================================
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
+    }
+}
+        </div>
+
+        <h4>Utility Classes Role</h4>
+        <div class="code-block">
+<span class="file-path">backend/src/main/java/com/courier/util/</span>
+// =====================================================
+// UTILITY CLASSES - Helper Functions & Common Operations
+// =====================================================
+// These classes provide reusable functionality that
+// can be used across different parts of the application
+// =====================================================
+
+├── JwtUtil.java                # JWT token generation, validation, and parsing
+├── PasswordUtil.java           # Password encryption, validation, and security utilities
+├── ValidationUtil.java         # Custom validation logic and business rule checks
+├── EmailUtil.java              # Email sending, templates, and notification utilities
+├── DateUtil.java               # Date formatting, parsing, and calculation utilities
+├── FileUtil.java               # File upload, processing, and storage utilities
+└── ResponseUtil.java           # Standardized API response formatting utilities
+        </div>
+
+        <h4>Utility Example: JWT Utility</h4>
+        <div class="code-block">
+<span class="file-path">backend/src/main/java/com/courier/util/JwtUtil.java</span>
+// =====================================================
+// JWT UTILITY - Token Management & Security
+// =====================================================
+// This class handles all JWT (JSON Web Token) operations
+// including generation, validation, and parsing
+// =====================================================
+
+@Component                          // Spring component for dependency injection
+public class JwtUtil {
+    
+    // =====================================================
+    // CONFIGURATION PROPERTIES
+    // =====================================================
+    
+    @Value("${jwt.secret}")        // Read from application.properties
+    private String secret;          // Secret key for signing tokens
+    
+    @Value("${jwt.expiration}")
+    private Long expiration;        // Token expiration time in milliseconds
+    
+    @Value("${jwt.refresh-expiration}")
+    private Long refreshExpiration; // Refresh token expiration time
+    
+    // =====================================================
+    // TOKEN GENERATION METHODS
+    // =====================================================
+    
+    // Generate access token for user
+    public String generateAccessToken(UserDetails userDetails) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("role", userDetails.getAuthorities().stream()
+            .map(GrantedAuthority::getAuthority)
+            .collect(Collectors.toList()));
+        claims.put("username", userDetails.getUsername());
+        
+        return createToken(claims, userDetails.getUsername(), expiration);
+    }
+    
+    // Generate refresh token for user
+    public String generateRefreshToken(UserDetails userDetails) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("type", "REFRESH");
+        
+        return createToken(claims, userDetails.getUsername(), refreshExpiration);
+    }
+    
+    // Create JWT token with claims
+    private String createToken(Map<String, Object> claims, String subject, long expiration) {
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + expiration);
+        
+        return Jwts.builder()
+            .setClaims(claims)                          // Custom claims (role, username, etc.)
+            .setSubject(subject)                         // Token subject (usually username)
+            .setIssuedAt(now)                           // When token was created
+            .setExpiration(expiryDate)                   // When token expires
+            .signWith(getSigningKey(), SignatureAlgorithm.HS256) // Sign with secret key
+            .compact();                                  // Build the token
+    }
+    
+    // =====================================================
+    // TOKEN VALIDATION METHODS
+    // =====================================================
+    
+    // Validate if token is valid and not expired
+    public boolean validateToken(String token, UserDetails userDetails) {
+        try {
+            final String username = extractUsername(token);
+            return username.equals(userDetails.getUsername()) && !isTokenExpired(token);
+        } catch (Exception e) {
+            return false;                               // Token is invalid
+        }
+    }
+    
+    // Check if token has expired
+    public boolean isTokenExpired(String token) {
+        Date expiration = extractExpiration(token);
+        return expiration.before(new Date());            // Current time is after expiration
+    }
+    
+    // Extract username from token
+    public String extractUsername(String token) {
+        return extractClaim(token, Claims::getSubject);
+    }
+    
+    // Extract expiration date from token
+    public Date extractExpiration(String token) {
+        return extractClaim(token, Claims::getExpiration);
+    }
+    
+    // Extract custom claim from token
+    public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
+        final Claims claims = extractAllClaims(token);
+        return claimsResolver.apply(claims);
+    }
+    
+    // Extract all claims from token
+    private Claims extractAllClaims(String token) {
+        return Jwts.parserBuilder()
+            .setSigningKey(getSigningKey())              // Use secret key for parsing
+            .build()
+            .parseClaimsJws(token)                       // Parse and validate token
+            .getBody();                                  // Get claims body
+    }
+    
+    // =====================================================
+    // HELPER METHODS
+    // =====================================================
+    
+    // Get signing key from secret
+    private Key getSigningKey() {
+        byte[] keyBytes = Decoders.BASE64.decode(secret);
+        return Keys.hmacShaKeyFor(keyBytes);             // Create HMAC key for signing
+    }
+    
+    // Extract token from authorization header
+    public String extractTokenFromHeader(String authorizationHeader) {
+        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
+            return authorizationHeader.substring(7);      // Remove "Bearer " prefix
+        }
+        return null;
+    }
+    
+    // Get token expiration time in seconds
+    public long getTokenExpirationInSeconds(String token) {
+        Date expiration = extractExpiration(token);
+        return (expiration.getTime() - System.currentTimeMillis()) / 1000;
+    }
+    
+    // Check if token is about to expire (within 5 minutes)
+    public boolean isTokenAboutToExpire(String token) {
+        long expirationInSeconds = getTokenExpirationInSeconds(token);
+        return expirationInSeconds < 300;                // 5 minutes = 300 seconds
+    }
+}
+        </div>
+
+        <h3>API Endpoints</h3>
+        <div class="code-block">
+<span class="file-path">Backend API Endpoints</span>
+Authentication:
+- POST /api/auth/login          - User login
+- POST /api/auth/register       - User registration
+- POST /api/auth/officer-login  - Officer login
+
+Bookings:
+- POST /api/bookings            - Create new booking
+- GET /api/bookings/{id}        - Get booking details
+- PUT /api/bookings/{id}        - Update booking
+- DELETE /api/bookings/{id}     - Cancel booking
+
+Payments:
+- POST /api/payments            - Process payment
+- GET /api/payments/{id}        - Get payment details
+        </div>
+
+        <h3>Complete API Flow</h3>
+        <div class="flow-diagram">
+            <strong>API Request-Response Cycle:</strong><br>
+            1. User Action → 2. Angular Component → 3. Service → 4. HTTP Request → 5. Spring Boot Controller → 6. Service → 7. Repository → 8. Database → 9. Response back through the chain → 10. UI Update
+        </div>
+
+        <h2>📁 File Structure & Extensions</h2>
+        
+        <h3>Frontend Files</h3>
+        <table>
+            <tr><th>Extension</th><th>Purpose</th><th>Example</th></tr>
+            <tr><td>.ts</td><td>TypeScript logic</td><td>component.ts, service.ts</td></tr>
+            <tr><td>.html</td><td>HTML templates</td><td>index.html</td></tr>
+            <tr><td>.scss</td><td>Styling</td><td>styles.scss</td></tr>
+            <tr><td>.json</td><td>Configuration</td><td>package.json, angular.json</td></tr>
+        </table>
+
+        <h3>Backend Files</h3>
+        <table>
+            <tr><th>Extension</th><th>Purpose</th><th>Example</th></tr>
+            <tr><td>.java</td><td>Java source code</td><td>Controller.java, Service.java</td></tr>
+            <tr><td>.xml</td><td>Maven configuration</td><td>pom.xml</td></tr>
+            <tr><td>.properties</td><td>Application settings</td><td>application.properties</td></tr>
+            <tr><td>.sql</td><td>Database scripts</td><td>update_booking_statuses.sql</td></tr>
+        </table>
+
+        <h3>Configuration Files</h3>
+        
+        <h4>Frontend Package Configuration</h4>
+        <div class="code-block">
+<span class="file-path">frontend/package.json</span>
+{
+  "name": "courier-frontend",
+  "dependencies": {
+    "@angular/core": "^19.2.0",
+    "@angular/material": "^19.2.0",
+    "rxjs": "~7.8.0"
+  }
+}
+        </div>
+
+        <h4>Backend Maven Configuration</h4>
+        <div class="code-block">
+<span class="file-path">backend/pom.xml</span>
+&lt;dependencies&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;
+        </div>
+
+        <h2>🚀 Setup & Running Instructions</h2>
+        
+        <h3>Prerequisites</h3>
+        <ul>
+            <li><strong>Node.js:</strong> Version 18+ (for Angular)</li>
+            <li><strong>Java:</strong> JDK 17+ (for Spring Boot)</li>
+            <li><strong>Maven:</strong> Version 3.6+ (builds Java projects)</li>
+            <li><strong>Git:</strong> Downloads project code</li>
+        </ul>
+
+        <h3>Setup Steps</h3>
+        <ol>
+            <li><strong>Download Project:</strong> <code>git clone https://github.com/Koduri-Yaswanth/Parcel2.git</code></li>
+            <li><strong>Setup Frontend:</strong> <code>cd frontend && npm install</code></li>
+            <li><strong>Setup Backend:</strong> <code>cd ../backend && mvn clean install</code></li>
+        </ol>
+
+        <h3>Running the Application</h3>
+        <ol>
+            <li><strong>Start Backend:</strong> <code>cd backend && mvn spring-boot:run</code></li>
+            <li><strong>Start Frontend:</strong> <code>cd frontend && ng serve</code></li>
+            <li><strong>Access:</strong> Open browser to <code>http://localhost:4200</code></li>
+        </ol>
+
+        <h2>🎯 Key Features Explained</h2>
+        
+        <h3>Customer Features</h3>
+        <ul>
+            <li><strong>User Registration & Login:</strong> Secure account creation and authentication</li>
+            <li><strong>Parcel Booking:</strong> Create new courier bookings with cost calculation</li>
+            <li><strong>Payment Processing:</strong> Integrated payment system with invoices</li>
+            <li><strong>Package Tracking:</strong> Real-time tracking of parcel status</li>
+            <li><strong>Booking History:</strong> View all previous bookings</li>
+            <li><strong>Feedback System:</strong> Rate and provide feedback for services</li>
+        </ul>
+
+        <h3>Officer Features</h3>
+        <ul>
+            <li><strong>Officer Dashboard:</strong> Overview of all operations</li>
+            <li><strong>Customer Booking Creation:</strong> Create bookings on behalf of customers</li>
+            <li><strong>Package Tracking:</strong> Track and update parcel status</li>
+            <li><strong>Delivery Status Management:</strong> Update delivery status and location</li>
+            <li><strong>Pickup Scheduling:</strong> Schedule and manage pickup operations</li>
+            <li><strong>All Bookings View:</strong> Comprehensive view of all system bookings</li>
+        </ul>
+
+        <h2>💡 How to Understand the Code</h2>
+        
+        <h3>For Beginners</h3>
+        <ol>
+            <li><strong>Start with the README.md:</strong> Gives overview of the project</li>
+            <li><strong>Look at package.json/pom.xml:</strong> See what technologies are used</li>
+            <li><strong>Check app.routes.ts:</strong> Understand how pages are connected</li>
+            <li><strong>Examine components:</strong> See how UI is built</li>
+            <li><strong>Look at services:</strong> Understand data handling</li>
+        </ol>
+
+        <h3>Code Reading Strategy</h3>
+        <ul>
+            <li><strong>Top-Down:</strong> Start with main files, then dive into details</li>
+            <li><strong>Follow the Flow:</strong> Trace how data moves through the system</li>
+            <li><strong>Use Search:</strong> Find specific functionality using file search</li>
+            <li><strong>Check Imports:</strong> See what other files a component depends on</li>
+        </ul>
+
+        <h2>🎯 How Frontend Code Actually Works - Practical Examples</h2>
+        
+        <h3>1. Component Communication & Data Flow</h3>
+        
+        <h4>Parent-Child Component Communication</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/components/customer/dashboard/customer-dashboard.component.ts</span>
+// Parent component (Customer Dashboard)
+@Component({
+  selector: 'app-customer-dashboard',
+  template: `
+    <app-navbar type="customer" theme="customer"></app-navbar>
+    <div class="dashboard-content">
+      <h1>Welcome, {{ currentUser?.customerName }}</h1>
+      <app-booking-summary [bookings]="recentBookings"></app-booking-summary>
+    </div>
+  `
+})
+export class CustomerDashboardComponent {
+  currentUser: any;
+  recentBookings: any[] = [];
+
+  constructor(private authService: AuthService, private bookingService: BookingService) {
+    this.currentUser = this.authService.getCurrentUser();
+  }
+
+  ngOnInit() {
+    // Load recent bookings when component initializes
+    this.loadRecentBookings();
+  }
+
+  loadRecentBookings() {
+    this.bookingService.getRecentBookings().subscribe(bookings => {
+      this.recentBookings = bookings;
+    });
+  }
+}
+        </div>
+
+        <h4>Child Component Receiving Data</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/components/customer/booking-summary/booking-summary.component.ts</span>
+// Child component (Booking Summary)
+@Component({
+  selector: 'app-booking-summary',
+  template: `
+    <div class="booking-summary">
+      <h3>Recent Bookings ({{ bookings.length }})</h3>
+      <div class="booking-list">
+        <div *ngFor="let booking of bookings" class="booking-item">
+          <span class="tracking-id">{{ booking.trackingId }}</span>
+          <span class="status" [class]="'status-' + booking.status.toLowerCase()">
+            {{ booking.status }}
+          </span>
+          <span class="amount">₹{{ booking.shippingCost }}</span>
+        </div>
+      </div>
+    </div>
+  `
+})
+export class BookingSummaryComponent {
+  @Input() bookings: any[] = []; // Receives data from parent component
+  
+  // Component logic here...
+}
+        </div>
+
+        <h3>2. Service Pattern & Data Management</h3>
+        
+        <h4>How Services Handle API Calls</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/services/booking.service.ts</span>
+@Injectable({
+  providedIn: 'root'
+})
+export class BookingService {
+  private baseUrl = 'http://localhost:8080/api/bookings';
+
+  constructor(private http: HttpClient) { }
+
+  // Create new booking
+  createBooking(bookingData: any): Observable<any> {
+    return this.http.post(this.baseUrl, bookingData).pipe(
+      tap(response => {
+        // Log successful booking creation
+        console.log('Booking created:', response);
+      }),
+      catchError(error => {
+        // Handle errors gracefully
+        console.error('Error creating booking:', error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  // Get recent bookings for dashboard
+  getRecentBookings(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/recent`).pipe(
+      map(bookings => bookings.slice(0, 5)) // Only show last 5 bookings
+    );
+  }
+
+  // Get booking by ID
+  getBookingById(id: string): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/${id}`);
+  }
+
+  // Update booking status
+  updateBookingStatus(id: string, status: string): Observable<any> {
+    return this.http.put(`${this.baseUrl}/${id}/status`, { status });
+  }
+}
+        </div>
+
+        <h3>3. Reactive Forms & User Input Handling</h3>
+        
+        <h4>How Forms Actually Work</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/components/customer/booking/booking.component.ts</span>
+@Component({
+  selector: 'app-booking',
+  template: `
+    <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
+      <mat-form-field>
+        <mat-label>Pickup Address</mat-label>
+        <input matInput formControlName="pickupAddress" placeholder="Enter pickup address">
+        <mat-error *ngIf="bookingForm.get('pickupAddress')?.hasError('required')">
+          Pickup address is required
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Delivery Address</mat-label>
+        <input matInput formControlName="deliveryAddress" placeholder="Enter delivery address">
+        <mat-error *ngIf="bookingForm.get('deliveryAddress')?.hasError('required')">
+          Delivery address is required
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Package Weight (grams)</mat-label>
+        <input matInput type="number" formControlName="weight" placeholder="Enter weight">
+        <mat-error *ngIf="bookingForm.get('weight')?.hasError('min')">
+          Weight must be at least 1 gram
+        </mat-error>
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" type="submit" [disabled]="!bookingForm.valid">
+        Calculate Cost
+      </button>
+    </form>
+
+    <div *ngIf="calculatedCost" class="cost-summary">
+      <h3>Cost Breakdown</h3>
+      <p>Base Rate: ₹50</p>
+      <p>Weight Charge: ₹{{ weightCharge }}</p>
+      <p>Delivery Charge: ₹{{ deliveryCharge }}</p>
+      <p>Admin Fee: ₹50</p>
+      <p>GST (18%): ₹{{ gst }}</p>
+      <h4>Total: ₹{{ calculatedCost }}</h4>
+    </div>
+  `
+})
+export class BookingComponent implements OnInit {
+  bookingForm: FormGroup;
+  calculatedCost: number = 0;
+  weightCharge: number = 0;
+  deliveryCharge: number = 0;
+  gst: number = 0;
+
+  constructor(
+    private formBuilder: FormBuilder,
+    private bookingService: BookingService,
+    private snackBar: MatSnackBar
+  ) {
+    // Initialize the form with validation rules
+    this.bookingForm = this.formBuilder.group({
+      pickupAddress: ['', Validators.required],
+      deliveryAddress: ['', Validators.required],
+      weight: ['', [Validators.required, Validators.min(1)]],
+      deliveryType: ['STANDARD', Validators.required],
+      packingType: ['BASIC', Validators.required]
+    });
+  }
+
+  ngOnInit() {
+    // Listen to form changes to calculate cost in real-time
+    this.bookingForm.valueChanges.subscribe(values => {
+      if (this.bookingForm.valid) {
+        this.calculateCost(values);
+      }
+    });
+  }
+
+  calculateCost(values: any) {
+    const baseRate = 50;
+    this.weightCharge = values.weight * 0.02;
+    
+    // Calculate delivery charge based on type
+    switch (values.deliveryType) {
+      case 'STANDARD':
+        this.deliveryCharge = 30;
+        break;
+      case 'EXPRESS':
+        this.deliveryCharge = 80;
+        break;
+      case 'SAME_DAY':
+        this.deliveryCharge = 150;
+        break;
+    }
+    
+    const adminFee = 50;
+    const subtotal = baseRate + this.weightCharge + this.deliveryCharge + adminFee;
+    this.gst = subtotal * 0.18;
+    this.calculatedCost = subtotal + this.gst;
+  }
+
+  onSubmit() {
+    if (this.bookingForm.valid) {
+      const bookingData = this.bookingForm.value;
+      
+      // Add calculated cost to booking data
+      bookingData.shippingCost = this.calculatedCost;
+      
+      this.bookingService.createBooking(bookingData).subscribe({
+        next: (response) => {
+          this.snackBar.open('Booking created successfully!', 'Close', { duration: 3000 });
+          // Navigate to payment page
+          this.router.navigate(['/customer/payment'], { 
+            state: { booking: response } 
+          });
+        },
+        error: (error) => {
+          this.snackBar.open('Error creating booking. Please try again.', 'Close', { duration: 3000 });
+        }
+      });
+    }
+  }
+}
+        </div>
+
+        <h3>4. State Management & Sidebar Service</h3>
+        
+        <h4>How Sidebar State is Managed</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/services/sidebar.service.ts</span>
+@Injectable({
+  providedIn: 'root'
+})
+export class SidebarService {
+  // Observable to track sidebar state
+  private sidebarStateSubject = new BehaviorSubject<{isOpen: boolean}>({ isOpen: true });
+  sidebarState$ = this.sidebarStateSubject.asObservable();
+
+  // Method to toggle sidebar
+  toggleSidebar() {
+    const currentState = this.sidebarStateSubject.value;
+    this.sidebarStateSubject.next({ isOpen: !currentState.isOpen });
+  }
+
+  // Method to set specific state
+  setSidebarState(isOpen: boolean) {
+    this.sidebarStateSubject.next({ isOpen });
+  }
+
+  // Method to get current state
+  getSidebarState(): boolean {
+    return this.sidebarStateSubject.value.isOpen;
+  }
+}
+        </div>
+
+        <h4>How Components Subscribe to Sidebar Changes</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/components/shared/navbar.component.ts</span>
+export class NavbarComponent implements OnInit {
+  isSidebarOpen: boolean = true;
+
+  constructor(private sidebarService: SidebarService) {}
+
+  ngOnInit(): void {
+    // Subscribe to sidebar state changes
+    this.sidebarService.sidebarState$.subscribe(state => {
+      this.isSidebarOpen = state.isOpen;
+      
+      // Update CSS classes based on sidebar state
+      if (state.isOpen) {
+        document.body.classList.add('sidebar-open');
+        document.body.classList.remove('sidebar-closed');
+      } else {
+        document.body.classList.add('sidebar-closed');
+        document.body.classList.remove('sidebar-open');
+      }
+    });
+  }
+
+  toggleSidebar() {
+    this.sidebarService.toggleSidebar();
+  }
+}
+        </div>
+
+        <h3>5. Route Guards & Authentication</h3>
+        
+        <h4>How Route Protection Actually Works</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/guards/customer.guard.ts</span>
+@Injectable({
+  providedIn: 'root'
+})
+export class CustomerGuard implements CanActivate {
+  
+  constructor(
+    private router: Router,
+    private authService: AuthService
+  ) {}
+
+  canActivate(): boolean {
+    // Check if user is authenticated as customer
+    if (this.authService.isCustomerAuthenticated()) {
+      return true; // Allow access to customer routes
+    } else {
+      // Redirect to login page if not authenticated
+      this.router.navigate(['/login']);
+      return false; // Block access
+    }
+  }
+}
+        </div>
+
+        <h4>How Guards are Applied in Routes</h4>
+        <div class="code-block">
+<span class="file-path">frontend/src/app/app.routes.ts</span>
+export const routes: Routes = [
+  // Public routes (no authentication required)
+  { path: '', redirectTo: '/landing', pathMatch: 'full' },
+  { path: 'landing', loadComponent: () => import('./components/landing/landing.component') },
+  { path: 'login', loadComponent: () => import('./components/auth/login/login.component') },
+  { path: 'register', loadComponent: () => import('./components/auth/register/register.component') },
+  
+  // Customer routes (protected by CustomerGuard)
+  { 
+    path: 'customer/dashboard', 
+    loadComponent: () => import('./components/customer/dashboard/customer-dashboard.component'),
+    canActivate: [CustomerGuard] // This guard runs before component loads
+  },
+  { 
+    path: 'customer/booking', 
+    loadComponent: () => import('./components/customer/booking/booking.component'),
+    canActivate: [CustomerGuard]
+  },
+  
+  // Officer routes (protected by OfficerGuard)
+  { 
+    path: 'officer/dashboard', 
+    loadComponent: () => import('./components/officer/dashboard/officer-dashboard.component'),
+    canActivate: [OfficerGuard]
+  }
+];
+        </div>
+
+        <h2>🔗 Additional Resources</h2>
+        <ul>
+            <li><strong>Angular Documentation:</strong> <a href="https://angular.io/docs">https://angular.io/docs</a></li>
+            <li><strong>Spring Boot Documentation:</strong> <a href="https://spring.io/projects/spring-boot">https://spring.io/projects/spring-boot</a></li>
+            <li><strong>Project Repository:</strong> <a href="https://github.com/Koduri-Yaswanth/Parcel2">https://github.com/Koduri-Yaswanth/Parcel2</a></li>
+        </ul>
+
+        <hr>
+        <p style="text-align: center; color: #7f8c8d; margin-top: 30px;">
+            <strong>Created by:</strong> Koduri Yaswanth | <strong>Project:</strong> Courier Management System
+        </p>
+    </div>
+</body>
+</html>

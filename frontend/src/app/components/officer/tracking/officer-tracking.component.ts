@@ -53,9 +53,12 @@ import { NavbarComponent } from '../../shared/navbar.component';
                 <div class="form-field-container">
                   <label class="field-label">Booking ID</label>
                   <mat-form-field appearance="outline" class="form-field">
-                    <input matInput formControlName="bookingId">
+                    <input matInput formControlName="bookingId" placeholder="Enter booking ID to track">
                     <mat-error *ngIf="trackingForm.get('bookingId')?.hasError('required')">
                       Booking ID is required
+                    </mat-error>
+                    <mat-error *ngIf="trackingForm.get('bookingId')?.hasError('pattern')">
+                      Please enter a valid booking ID
                     </mat-error>
                   </mat-form-field>
                 </div>
@@ -212,7 +215,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       display: flex;
       align-items: center;
       gap: 12px;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .section-title mat-icon {
@@ -309,13 +311,19 @@ import { NavbarComponent } from '../../shared/navbar.component';
       font-size: 0.85rem;
       margin-top: 8px;
       font-weight: 500;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     }
 
     .tracking-actions {
       display: flex;
       justify-content: center;
       margin-top: 32px;
+    }
+
+    .tracking-actions h3 {
+      color: #ffffff;
+      margin-bottom: 16px;
+      font-size: 1.2rem;
+      font-weight: 600;
     }
 
     .btn-primary {
@@ -329,12 +337,12 @@ import { NavbarComponent } from '../../shared/navbar.component';
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 8px 32px rgba(255, 107, 53, 0.3);
+      box-shadow: 0 2px 8px rgba(255, 107, 53, 0.2);
     }
 
     .btn-primary:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 40px rgba(255, 107, 53, 0.4);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
     }
 
     .btn-primary:disabled {
@@ -490,12 +498,13 @@ export class OfficerTrackingComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Check for booking ID in query parameters
+    this.checkForBookingId();
+  }
+
+  private checkForBookingId(): void {
     this.route.queryParams.subscribe(params => {
-      const bookingId = params['bookingId'];
-      if (bookingId) {
-        this.trackingForm.patchValue({ bookingId: bookingId });
-        this.trackParcel();
+      if (params['bookingId']) {
+        this.trackingForm.patchValue({ bookingId: params['bookingId'] });
       }
     });
   }

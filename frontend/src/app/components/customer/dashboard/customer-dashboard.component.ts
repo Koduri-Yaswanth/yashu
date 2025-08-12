@@ -292,14 +292,15 @@ export class CustomerDashboardComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.currentUser = this.authService.getCurrentUserByRole('CUSTOMER');
-    if (!this.currentUser) {
+    this.currentUser = this.authService.getCurrentUser();
+    if (!this.currentUser || this.currentUser.role !== 'CUSTOMER') {
       this.router.navigate(['/login']);
+      return;
     }
   }
 
   logout() {
-    this.authService.logoutByRole('CUSTOMER');
+    this.authService.logout();
     this.router.navigate(['/']);
   }
 }

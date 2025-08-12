@@ -13,27 +13,21 @@ public class CostCalculator {
     public static double calculateServiceCost(int weightInGrams, DeliveryType deliveryType, 
                                            PackingPreference packingPreference, boolean isOfficerBooking) {
         
-        // Calculate weight charge
         double weightCharge = weightInGrams * WEIGHT_CHARGE_PER_GRAM;
         
-        // Get delivery charge based on delivery type
         double deliveryCharge = getDeliveryCharge(deliveryType);
         
-        // Get packing charge based on packing preference
         double packingCharge = getPackingCharge(packingPreference);
         
-        // Calculate subtotal
         double subtotal = BASE_RATE + weightCharge + deliveryCharge + packingCharge;
         
-        // Add admin fee for officer bookings
         if (isOfficerBooking) {
             subtotal += ADMIN_FEE;
         }
         
-        // Apply tax
         double totalCost = subtotal * (1 + TAX_RATE);
         
-        return Math.round(totalCost * 100.0) / 100.0; // Round to 2 decimal places
+        return Math.round(totalCost * 100.0) / 100.0;
     }
     
     private static double getDeliveryCharge(DeliveryType deliveryType) {

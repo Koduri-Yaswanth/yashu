@@ -48,22 +48,22 @@ import { NavbarComponent } from '../../shared/navbar.component';
             <h3>Personal Information</h3>
             <div class="info-grid">
               <div class="info-item">
-                <strong>Customer ID:</strong> {{ userInfo.uniqueId || userInfo.id }}
+                <strong>Customer ID:</strong> <span>{{ userInfo.uniqueId || userInfo.id }}</span>
               </div>
               <div class="info-item">
-                <strong>Name:</strong> {{ userInfo.customerName }}
+                <strong>Name:</strong> <span>{{ userInfo.customerName }}</span>
               </div>
               <div class="info-item">
-                <strong>Email:</strong> {{ userInfo.email }}
+                <strong>Email:</strong> <span>{{ userInfo.email }}</span>
               </div>
               <div class="info-item">
-                <strong>Mobile:</strong> {{ userInfo.countryCode }} {{ userInfo.mobileNumber }}
+                <strong>Mobile:</strong> <span>{{ userInfo.countryCode }} {{ userInfo.mobileNumber }}</span>
               </div>
               <div class="info-item">
-                <strong>Address:</strong> {{ userInfo.address }}
+                <strong>Address:</strong> <span>{{ userInfo.address }}</span>
               </div>
               <div class="info-item">
-                <strong>Role:</strong> {{ userInfo.role }}
+                <strong>Role:</strong> <span>{{ userInfo.role }}</span>
               </div>
             </div>
           </div>
@@ -77,45 +77,36 @@ import { NavbarComponent } from '../../shared/navbar.component';
               </mat-panel-title>
             </mat-expansion-panel-header>
 
-                         <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
-               <div class="form-field-container">
-                 <label class="field-label">Current Password</label>
-                 <mat-form-field appearance="outline" class="full-width">
-                   <input matInput type="password" formControlName="currentPassword">
-                   <mat-error *ngIf="passwordForm.get('currentPassword')?.hasError('required')">
-                     Current password is required
-                   </mat-error>
-                 </mat-form-field>
-               </div>
+            <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+              <div class="form-field-container">
+                <label class="field-label">Current Password</label>
+                <mat-form-field appearance="outline" class="full-width" [class.mat-form-field-invalid]="hasFieldError('currentPassword')">
+                  <input matInput type="password" formControlName="currentPassword" placeholder="Enter current password" (blur)="onFieldBlur('currentPassword')">
+                </mat-form-field>
+                <div class="error-message" *ngIf="hasFieldError('currentPassword')">
+                  {{ getFieldErrorMessage('currentPassword') }}
+                </div>
+              </div>
 
-               <div class="form-field-container">
-                 <label class="field-label">New Password</label>
-                 <mat-form-field appearance="outline" class="full-width">
-                   <input matInput type="password" formControlName="newPassword">
-                   <mat-error *ngIf="passwordForm.get('newPassword')?.hasError('required')">
-                     New password is required
-                   </mat-error>
-                   <mat-error *ngIf="passwordForm.get('newPassword')?.hasError('minlength')">
-                     Password must be at least 6 characters
-                   </mat-error>
-                   <mat-error *ngIf="passwordForm.get('newPassword')?.hasError('pattern')">
-                     Password must contain uppercase, lowercase, number, and special character
-                   </mat-error>
-                 </mat-form-field>
-               </div>
+              <div class="form-field-container">
+                <label class="field-label">New Password</label>
+                <mat-form-field appearance="outline" class="full-width" [class.mat-form-field-invalid]="hasFieldError('newPassword')">
+                  <input matInput type="password" formControlName="newPassword" placeholder="Enter new password" (blur)="onFieldBlur('newPassword')">
+                </mat-form-field>
+                <div class="error-message" *ngIf="hasFieldError('newPassword')">
+                  {{ getFieldErrorMessage('newPassword') }}
+                </div>
+              </div>
 
-               <div class="form-field-container">
-                 <label class="field-label">Confirm New Password</label>
-                 <mat-form-field appearance="outline" class="full-width">
-                   <input matInput type="password" formControlName="confirmPassword">
-                   <mat-error *ngIf="passwordForm.get('confirmPassword')?.hasError('required')">
-                     Confirm password is required
-                   </mat-error>
-                   <mat-error *ngIf="passwordForm.get('confirmPassword')?.hasError('passwordMismatch')">
-                     Passwords do not match
-                   </mat-error>
-                 </mat-form-field>
-               </div>
+              <div class="form-field-container">
+                <label class="field-label">Confirm New Password</label>
+                <mat-form-field appearance="outline" class="full-width" [class.mat-form-field-invalid]="hasFieldError('confirmPassword')">
+                  <input matInput type="password" formControlName="confirmPassword" placeholder="Confirm new password" (blur)="onFieldBlur('confirmPassword')">
+                </mat-form-field>
+                <div class="error-message" *ngIf="hasFieldError('confirmPassword')">
+                  {{ getFieldErrorMessage('confirmPassword') }}
+                </div>
+              </div>
 
               <div class="form-actions">
                 <button mat-raised-button color="primary" 
@@ -206,7 +197,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       margin-bottom: 20px;
       font-size: 1.3rem;
       font-weight: 700;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .info-grid {
@@ -234,7 +224,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
     }
 
     .info-item strong {
-      color: #e0e0e0;
+      color: #00bcd4;
       font-size: 0.9rem;
       font-weight: 600;
     }
@@ -347,12 +337,41 @@ import { NavbarComponent } from '../../shared/navbar.component';
        color: #00bcd4;
      }
 
-     .full-width ::ng-deep .mat-mdc-form-field-error {
+     .error-message {
        color: #ff6b6b;
        font-size: 0.85rem;
        margin-top: 8px;
        font-weight: 500;
-       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+       padding: 8px 12px;
+       background: rgba(255, 107, 107, 0.1);
+       border: 1px solid rgba(255, 107, 107, 0.3);
+       border-radius: 6px;
+       margin-left: 4px;
+       display: block;
+       animation: fadeIn 0.3s ease-in;
+     }
+
+     @keyframes fadeIn {
+       from {
+         opacity: 0;
+         transform: translateY(-5px);
+       }
+       to {
+         opacity: 1;
+         transform: translateY(0);
+       }
+     }
+
+     .form-field ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+       display: none !important;
+     }
+
+     .form-field ::ng-deep .mat-mdc-form-field-error {
+       display: none !important;
+     }
+
+     .form-field ::ng-deep .mat-mdc-form-field-error-wrapper {
+       display: none !important;
      }
 
     .form-actions {
@@ -369,13 +388,13 @@ import { NavbarComponent } from '../../shared/navbar.component';
       padding: 16px 32px;
       font-size: 1.1rem;
       font-weight: 600;
-      box-shadow: 0 8px 32px rgba(0, 188, 212, 0.3);
+      box-shadow: 0 2px 8px rgba(0, 188, 212, 0.2);
       transition: all 0.3s ease;
     }
 
     .form-actions ::ng-deep .mat-mdc-raised-button:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 40px rgba(0, 188, 212, 0.4);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
     }
 
     .form-actions ::ng-deep .mat-mdc-raised-button:disabled {
@@ -432,10 +451,81 @@ export class CustomerProfileComponent implements OnInit {
       ]],
       confirmPassword: ['', Validators.required]
     }, { validators: this.passwordMatchValidator });
+
+    // Add real-time validation
+    this.passwordForm.valueChanges.subscribe(() => {
+      this.triggerValidation();
+    });
   }
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.loadUserInfo();
+  }
+
+  private triggerValidation() {
+    Object.keys(this.passwordForm.controls).forEach(key => {
+      const control = this.passwordForm.get(key);
+      if (control) {
+        control.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+      }
+    });
+  }
+
+  hasFieldError(fieldName: string): boolean {
+    const field = this.passwordForm.get(fieldName);
+    if (!field) return false;
+    
+    return field.invalid && (field.touched || field.dirty);
+  }
+
+  getFieldErrorMessage(fieldName: string): string {
+    const field = this.passwordForm.get(fieldName);
+    if (!field || !field.errors) return '';
+    
+    if (field.errors['required']) {
+      return `${this.getFieldDisplayName(fieldName)} is required`;
+    }
+    if (field.errors['minlength']) {
+      const minLength = field.errors['minlength'].requiredLength;
+      return `${this.getFieldDisplayName(fieldName)} must be at least ${minLength} characters`;
+    }
+    if (field.errors['pattern']) {
+      if (fieldName === 'newPassword') {
+        return 'Password must contain uppercase, lowercase, number, and special character';
+      }
+    }
+    if (field.errors['passwordMismatch']) {
+      return 'New password and confirm password do not match';
+    }
+    if (field.errors['currentPasswordMismatch']) {
+      return 'Current password is incorrect';
+    }
+    
+    const errorKeys = Object.keys(field.errors);
+    for (const errorKey of errorKeys) {
+      if (field.errors[errorKey] && typeof field.errors[errorKey] === 'string') {
+        return field.errors[errorKey];
+      }
+    }
+    
+    return `${this.getFieldDisplayName(fieldName)} is invalid`;
+  }
+
+  private getFieldDisplayName(fieldName: string): string {
+    const displayNames: { [key: string]: string } = {
+      currentPassword: 'Current password',
+      newPassword: 'New password',
+      confirmPassword: 'Confirm password'
+    };
+    return displayNames[fieldName] || fieldName;
+  }
+
+  onFieldBlur(fieldName: string) {
+    const field = this.passwordForm.get(fieldName);
+    if (field) {
+      field.markAsTouched();
+      field.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+    }
   }
 
   loadUserInfo() {
@@ -462,24 +552,64 @@ export class CustomerProfileComponent implements OnInit {
       this.isLoading = true;
       const passwordData = this.passwordForm.value;
 
-      console.log('Changing password...');
+      console.log('Changing password:', passwordData);
 
       this.authService.changePassword(passwordData).subscribe({
-        next: (response) => {
+        next: (response: any) => {
           this.isLoading = false;
           if (response.success) {
-            this.snackBar.open('Password updated successfully', 'Close', { duration: 3000 });
+            this.snackBar.open('Password changed successfully!', 'Close', { duration: 3000 });
             this.passwordForm.reset();
           } else {
-            this.snackBar.open(response.message || 'Failed to update password', 'Close', { duration: 3000 });
+            this.snackBar.open(response.message || 'Failed to change password', 'Close', { duration: 3000 });
           }
         },
-        error: (error) => {
+        error: (error: any) => {
           this.isLoading = false;
           console.error('Error changing password:', error);
-          this.snackBar.open('Failed to update password. Please try again.', 'Close', { duration: 3000 });
+          
+          // Handle backend validation errors
+          if (error.error && error.error.errors) {
+            this.handleBackendValidationErrors(error.error.errors);
+          } else {
+            let errorMessage = 'Failed to change password. Please try again.';
+            if (error.error && error.error.message) {
+              errorMessage = error.error.message;
+            }
+            this.snackBar.open(errorMessage, 'Close', { duration: 5000 });
+          }
         }
       });
+    } else {
+      this.markFormGroupTouched(this.passwordForm);
     }
+  }
+
+  private handleBackendValidationErrors(errors: any) {
+    Object.keys(this.passwordForm.controls).forEach(key => {
+      const control = this.passwordForm.get(key);
+      if (control) {
+        control.setErrors(null);
+      }
+    });
+
+    Object.keys(errors).forEach(fieldName => {
+      const control = this.passwordForm.get(fieldName);
+      if (control) {
+        control.setErrors({ [fieldName]: errors[fieldName] });
+        control.markAsTouched();
+      }
+    });
+
+    this.snackBar.open('Please correct the validation errors below', 'Close', { duration: 5000 });
+  }
+
+  private markFormGroupTouched(formGroup: FormGroup) {
+    Object.keys(formGroup.controls).forEach(key => {
+      const control = formGroup.get(key);
+      if (control) {
+        control.markAsTouched();
+      }
+    });
   }
 } 

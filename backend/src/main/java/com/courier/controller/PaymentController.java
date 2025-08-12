@@ -53,8 +53,16 @@ public class PaymentController {
             Payment payment = paymentService.processPayment(booking, request);
             
             // Update booking status to BOOKED
+            System.out.println("Current booking status: " + booking.getParcelStatus());
             booking.setParcelStatus(ParcelStatus.BOOKED);
-            bookingService.updateBooking(booking);
+            System.out.println("Setting booking status to: " + booking.getParcelStatus());
+            
+            Booking updatedBooking = bookingService.updateBooking(booking);
+            if (updatedBooking != null) {
+                System.out.println("Booking status updated successfully to: " + updatedBooking.getParcelStatus());
+            } else {
+                System.out.println("Failed to update booking status");
+            }
 
             PaymentResponse response = new PaymentResponse(
                 true,

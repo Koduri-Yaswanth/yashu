@@ -44,7 +44,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             
             try {
                 username = jwtUtil.extractUsername(jwt);
-                System.out.println("Extracted Email: " + username);
+                System.out.println("Extracted Username/Email/UniqueId: " + username);
             } catch (Exception e) {
                 System.err.println("Error extracting username from JWT: " + e.getMessage());
             }
@@ -65,7 +65,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 System.out.println("JWT validation failed for user: " + username);
             }
         } else {
-            System.out.println("Email is null or authentication already exists");
+            System.out.println("Username is null or authentication already exists");
         }
 
         filterChain.doFilter(request, response);

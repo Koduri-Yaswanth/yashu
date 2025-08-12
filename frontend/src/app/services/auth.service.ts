@@ -32,23 +32,29 @@ export class AuthService {
   }
 
   getCurrentUser(): any {
-    // Check which token is available to determine the user type
     const customerToken = localStorage.getItem('customer_token');
     const officerToken = localStorage.getItem('officer_token');
     
     if (customerToken && !officerToken) {
-      // Only customer is logged in
       const customerUser = localStorage.getItem('customer_user');
       return customerUser ? JSON.parse(customerUser) : null;
     } else if (officerToken && !customerToken) {
-      // Only officer is logged in
       const officerUser = localStorage.getItem('officer_user');
       return officerUser ? JSON.parse(officerUser) : null;
     } else if (customerToken && officerToken) {
-      // Both are logged in - return the most recently accessed one
-      // For now, prioritize customer if both exist
-      const customerUser = localStorage.getItem('customer_user');
-      return customerUser ? JSON.parse(customerUser) : null;
+      // Both tokens exist - determine user based on current route
+      const currentRoute = window.location.pathname;
+      if (currentRoute.startsWith('/officer')) {
+        const officerUser = localStorage.getItem('officer_user');
+        return officerUser ? JSON.parse(officerUser) : null;
+      } else if (currentRoute.startsWith('/customer')) {
+        const customerUser = localStorage.getItem('customer_user');
+        return customerUser ? JSON.parse(customerUser) : null;
+      } else {
+        // Default to customer if route is ambiguous
+        const customerUser = localStorage.getItem('customer_user');
+        return customerUser ? JSON.parse(customerUser) : null;
+      }
     }
     return null;
   }
@@ -65,31 +71,125 @@ export class AuthService {
   }
 
   getCurrentUserByRoute(route: string): any {
-    // Determine which user to return based on the current route
     if (route.startsWith('/customer')) {
       return this.getCurrentUserByRole('CUSTOMER');
     } else if (route.startsWith('/officer')) {
       return this.getCurrentUserByRole('OFFICER');
     } else {
-      // Default to customer if route is ambiguous
       return this.getCurrentUserByRole('CUSTOMER') || this.getCurrentUserByRole('OFFICER');
     }
   }
 
+  getCurrentUserByCurrentRoute(): any {
+    const currentRoute = window.location.pathname;
+    return this.getCurrentUserByRoute(currentRoute);
+  }
+
+  isMultiRoleAuthenticated(): boolean {
+    return !!(localStorage.getItem('customer_token') && localStorage.getItem('officer_token'));
+  }
+
   isAuthenticated(): boolean {
-    return !!(localStorage.getItem('customer_token') || localStorage.getItem('officer_token'));
+    const customerToken = localStorage.getItem('customer_token');
+    const officerToken = localStorage.getItem('officer_token');
+    
+    if (customerToken && officerToken) {
+      // Both tokens exist - check if we're on a valid route
+      const currentRoute = window.location.pathname;
+      if (currentRoute.startsWith('/officer') || currentRoute.startsWith('/customer')) {
+        return true;
+      }
+      // If on ambiguous route, consider authenticated if either token exists
+      return true;
+    }
+    
+    return !!(customerToken || officerToken);
   }
 
   isCustomerAuthenticated(): boolean {
-    return !!localStorage.getItem('customer_token');
+    const customerToken = localStorage.getItem('customer_token');
+    if (!customerToken) return false;
+    
+    // If both tokens exist, check if we're on customer route
+    const officerToken = localStorage.getItem('officer_token');
+    if (officerToken) {
+      const currentRoute = window.location.pathname;
+      return currentRoute.startsWith('/customer');
+    }
+    
+    return true;
   }
 
   isOfficerAuthenticated(): boolean {
-    return !!localStorage.getItem('officer_token');
+    const officerToken = localStorage.getItem('officer_token');
+    if (!officerToken) return false;
+    
+    // If both tokens exist, check if we're on officer route
+    const customerToken = localStorage.getItem('customer_token');
+    if (customerToken) {
+      const currentRoute = window.location.pathname;
+      return currentRoute.startsWith('/officer');
+    }
+    
+    return true;
+  }
+
+  getCurrentToken(): string | null {
+    const customerToken = localStorage.getItem('customer_token');
+    const officerToken = localStorage.getItem('officer_token');
+    
+    if (customerToken && officerToken) {
+      // Both tokens exist - determine which one to use based on current route
+      const currentRoute = window.location.pathname;
+      if (currentRoute.startsWith('/officer')) {
+        return officerToken;
+      } else if (currentRoute.startsWith('/customer')) {
+        return customerToken;
+      } else {
+        // Default to customer token if route is ambiguous
+        return customerToken;
+      }
+    }
+    
+    // Only one token exists
+    if (customerToken) return customerToken;
+    if (officerToken) return officerToken;
+    
+    return null;
+  }
+
+  getCustomerToken(): string | null {
+    return localStorage.getItem('customer_token');
+  }
+
+  getOfficerToken(): string | null {
+    return localStorage.getItem('officer_token');
+  }
+
+  getCurrentTokenByRole(role: string): string | null {
+    if (role === 'CUSTOMER') {
+      return localStorage.getItem('customer_token');
+    } else if (role === 'OFFICER') {
+      return localStorage.getItem('officer_token');
+    }
+    return null;
+  }
+
+  getTokenForRoute(route: string): string | null {
+    if (route.startsWith('/customer')) {
+      return this.getCurrentTokenByRole('CUSTOMER');
+    } else if (route.startsWith('/officer')) {
+      return this.getCurrentTokenByRole('OFFICER');
+    }
+    return this.getCurrentToken();
+  }
+
+  getTokenForCurrentRoute(): string | null {
+    const currentRoute = window.location.pathname;
+    return this.getTokenForRoute(currentRoute);
   }
 
   logout(): void {
-    // Clear both customer and officer sessions
     localStorage.removeItem('customer_token');
     localStorage.removeItem('customer_user');
     localStorage.removeItem('officer_token');
@@ -107,14 +207,10 @@ export class AuthService {
   }
 
   logoutCurrentRole(): void {
-    // Determine which role to logout based on current route or context
     const customerToken = localStorage.getItem('customer_token');
     const officerToken = localStorage.getItem('officer_token');
     
-    // If both are logged in, logout the one that's not being used
     if (customerToken && officerToken) {
-      // This is a simplified approach - in a real app, you might want to use route detection
-      // For now, we'll logout both to be safe
       this.logout();
     } else if (customerToken) {
       this.logoutByRole('CUSTOMER');

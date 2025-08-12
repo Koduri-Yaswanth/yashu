@@ -8,7 +8,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatIconModule } from '@angular/material/icon';
 import { BookingService } from '../../../services/booking.service';
-import { CancelBookingService } from '../../../services/cancel-booking.service';
 import { BookingPage, Booking } from '../../../models/booking.model';
 import { NavbarComponent } from '../../shared/navbar.component';
 
@@ -95,12 +94,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
                     <button mat-button class="action-btn track-btn" (click)="trackBooking(booking.bookingId)">
                       <mat-icon>track_changes</mat-icon>
                       Track
-                    </button>
-                    <button mat-button class="action-btn cancel-btn" 
-                            *ngIf="booking.parcelStatus === 'BOOKED'"
-                            (click)="cancelBooking(booking.bookingId)">
-                      <mat-icon>cancel</mat-icon>
-                      Cancel
                     </button>
                   </td>
                 </ng-container>
@@ -262,10 +255,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     }
 
-    .status-new {
-      background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
-      color: #fff;
-    }
+    
     
     .status-booked {
       background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
@@ -315,17 +305,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
     .track-btn:hover {
       transform: translateY(-1px);
       box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
-    }
-
-    .cancel-btn {
-      background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
-      color: #fff;
-      border: none;
-    }
-
-    .cancel-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(244, 67, 54, 0.4);
     }
 
     .test-btn {
@@ -396,6 +375,25 @@ import { NavbarComponent } from '../../shared/navbar.component';
         padding: 20px 15px;
       }
     }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 16px 32px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(255, 107, 53, 0.2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+    }
   `]
 })
 export class AllBookingsComponent implements OnInit {
@@ -408,7 +406,6 @@ export class AllBookingsComponent implements OnInit {
 
   constructor(
     private bookingService: BookingService,
-    private cancelBookingService: CancelBookingService,
     private snackBar: MatSnackBar,
     private router: Router
   ) {}
@@ -441,25 +438,6 @@ export class AllBookingsComponent implements OnInit {
     this.router.navigate(['/officer/tracking'], {
       queryParams: { bookingId: bookingId }
     });
-  }
-
-  cancelBooking(bookingId: string) {
-    if (confirm('Are you sure you want to cancel this booking?')) {
-      this.cancelBookingService.cancelOfficerBooking(bookingId).subscribe({
-        next: (response) => {
-          if (response.success) {
-            this.snackBar.open('Booking cancelled successfully', 'Close', { duration: 3000 });
-            // Reload the bookings list
-            this.loadBookings();
-          } else {
-            this.snackBar.open(response.message || 'Failed to cancel booking', 'Close', { duration: 3000 });
-          }
-        },
-        error: (error) => {
-          this.snackBar.open('Failed to cancel booking. Please try again.', 'Close', { duration: 3000 });
-        }
-      });
-    }
   }
 
 

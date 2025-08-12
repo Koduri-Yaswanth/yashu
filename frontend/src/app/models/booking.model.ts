@@ -9,30 +9,38 @@ export interface Customer {
 }
 
 export interface Booking {
-  id?: number;
-  bookingId: string;
+  id?: string;
+  bookingId?: string;
   customerId?: number;
-  customer?: Customer; // Add customer relationship
   receiverName: string;
   receiverAddress: string;
   receiverPin: string;
   receiverMobile: string;
-  parcelWeightInGram: number;
-  parcelContentsDescription: string;
-  parcelDeliveryType: string;
-  parcelPackingPreference: string;
-  parcelPickupTime: string;
-  parcelDropoffTime: string;
-  parcelServiceCost: number;
-  parcelStatus: string;
-  createdAt: string;
-  updatedAt: string;
+  parcelWeight: number;
+  parcelWeightInGram?: number;
+  parcelContents: string;
+  parcelContentsDescription?: string;
+  deliveryType: DeliveryType;
+  parcelDeliveryType?: string;
+  packingPreference: PackingPreference;
+  parcelPackingPreference?: string;
+  pickupDateTime?: string;
+  parcelPickupTime?: string;
+  dropDateTime?: string;
+  parcelDropoffTime?: string;
+  status: ParcelStatus;
+  parcelStatus?: ParcelStatus;
+  totalCost?: number;
+  parcelServiceCost?: number;
+  createdAt?: string;
+  updatedAt?: string;
+  customer?: Customer;
 }
 
 export interface BookingRequest {
   receiverName: string;
   receiverAddress: string;
-  receiverPin: string;
+  receiverPin?: string;
   receiverMobile: string;
   parcelWeightInGram: number;
   parcelContentsDescription: string;
@@ -68,7 +76,6 @@ export enum PackingPreference {
 }
 
 export enum ParcelStatus {
-  NEW = 'NEW',
   SCHEDULED = 'SCHEDULED',
   PICKED_UP = 'PICKED_UP',
   ASSIGNED = 'ASSIGNED',

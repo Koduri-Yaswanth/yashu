@@ -365,7 +365,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       display: flex;
       align-items: center;
       gap: 12px;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .form-row {
@@ -489,7 +488,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       font-size: 0.85rem;
       margin-top: 8px;
       font-weight: 500;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     }
 
     .cost-breakdown {
@@ -505,7 +503,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       font-weight: 700;
       margin-bottom: 20px;
       color: #ff6b35;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .cost-item {
@@ -707,6 +704,14 @@ export class BookingComponent implements OnInit {
     this.calculatedCost = this.subtotal + this.taxAmount;
   }
 
+  hasFieldError(fieldName: string): boolean {
+    const field = this.bookingForm.get(fieldName);
+    if (!field) return false;
+    
+    // Show errors when field is invalid AND (touched OR form is submitted)
+    return field.invalid && (field.touched || field.dirty);
+  }
+
   createBooking() {
     if (this.bookingForm.valid) {
       this.isLoading = true;
@@ -733,7 +738,27 @@ export class BookingComponent implements OnInit {
         }
       });
     } else {
-      this.snackBar.open('Please fill all fields correctly', 'Close', { duration: 3000 });
+      this.markFormGroupTouched(this.bookingForm);
+      // Force validation update to ensure errors are displayed
+      this.triggerValidation();
     }
+  }
+
+  private markFormGroupTouched(formGroup: FormGroup) {
+    Object.keys(formGroup.controls).forEach(key => {
+      const control = formGroup.get(key);
+      if (control) {
+        control.markAsTouched();
+      }
+    });
+  }
+
+  private triggerValidation() {
+    Object.keys(this.bookingForm.controls).forEach(key => {
+      const control = this.bookingForm.get(key);
+      if (control) {
+        control.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+      }
+    });
   }
 }

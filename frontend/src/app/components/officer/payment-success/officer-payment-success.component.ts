@@ -7,6 +7,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { PaymentService } from '../../../services/payment.service';
+import { NavbarComponent } from '../../shared/navbar.component';
+import { InvoiceData } from '../../../models/payment.model';
 
 @Component({
   selector: 'app-officer-payment-success',
@@ -16,9 +18,13 @@ import { PaymentService } from '../../../services/payment.service';
     MatCardModule,
     MatButtonModule,
     MatIconModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    NavbarComponent
   ],
   template: `
+    <!-- Navigation -->
+    <app-navbar type="officer" theme="officer"></app-navbar>
+
     <div class="success-container">
       <mat-card class="success-card">
         <div class="success-icon">
@@ -31,9 +37,12 @@ import { PaymentService } from '../../../services/payment.service';
         </mat-card-header>
 
         <mat-card-content>
-          <!-- Basic Payment Info (always shown) -->
+          <!-- Basic Payment Info -->
           <div class="payment-details">
-            <h3>Payment Information</h3>
+            <h3>
+              <mat-icon>payment</mat-icon>
+              Payment Information
+            </h3>
             <div class="detail-grid">
               <div class="detail-item">
                 <strong>Payment ID:</strong> {{ paymentId }}
@@ -50,102 +59,98 @@ import { PaymentService } from '../../../services/payment.service';
             </div>
           </div>
 
+          <!-- Invoice Details -->
+          <div class="invoice-details" *ngIf="invoiceData">
+            <h3>
+              <mat-icon>receipt</mat-icon>
+              Invoice Details
+            </h3>
+            <div class="invoice-grid">
+              <div class="invoice-section">
+                <h4>Customer Information</h4>
+                <div class="detail-item">
+                  <strong>Receiver Name:</strong> {{ invoiceData.receiverName }}
+                </div>
+                <div class="detail-item">
+                  <strong>Receiver Address:</strong> {{ invoiceData.receiverAddress }}
+                </div>
+                <div class="detail-item">
+                  <strong>Receiver PIN:</strong> {{ invoiceData.receiverPin }}
+                </div>
+                <div class="detail-item">
+                  <strong>Receiver Mobile:</strong> {{ invoiceData.receiverMobile }}
+                </div>
+              </div>
+
+              <div class="invoice-section">
+                <h4>Parcel Information</h4>
+                <div class="detail-item">
+                  <strong>Parcel Weight:</strong> {{ invoiceData.parcelWeight }} grams
+                </div>
+                <div class="detail-item">
+                  <strong>Parcel Contents:</strong> {{ invoiceData.parcelContents }}
+                </div>
+                <div class="detail-item">
+                  <strong>Delivery Type:</strong> {{ invoiceData.deliveryType }}
+                </div>
+                <div class="detail-item">
+                  <strong>Packing Preference:</strong> {{ invoiceData.packingPreference }}
+                </div>
+              </div>
+
+              <div class="invoice-section">
+                <h4>Service Details</h4>
+                <div class="detail-item">
+                  <strong>Pickup Time:</strong> {{ formatDateTime(invoiceData.pickupTime) }}
+                </div>
+                <div class="detail-item">
+                  <strong>Dropoff Time:</strong> {{ formatDateTime(invoiceData.dropoffTime) }}
+                </div>
+                <div class="detail-item">
+                  <strong>Service Cost:</strong> ₹{{ invoiceData.serviceCost | number:'1.2-2' }}
+                </div>
+                <div class="detail-item">
+                  <strong>Payment Time:</strong> {{ formatDateTime(invoiceData.paymentTime) }}
+                </div>
+              </div>
+
+              <div class="invoice-section">
+                <h4>Invoice Information</h4>
+                <div class="detail-item">
+                  <strong>Invoice Number:</strong> {{ invoiceData.invoiceNumber }}
+                </div>
+                <div class="detail-item">
+                  <strong>Payment ID:</strong> {{ invoiceData.paymentId }}
+                </div>
+                <div class="detail-item">
+                  <strong>Transaction ID:</strong> {{ invoiceData.transactionId }}
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- Loading State -->
-          <div *ngIf="isLoading" class="loading-container">
-            <mat-spinner diameter="50"></mat-spinner>
+          <div class="loading-state" *ngIf="isLoadingInvoice">
+            <mat-spinner diameter="40"></mat-spinner>
             <p>Loading invoice details...</p>
           </div>
 
           <!-- Error State -->
-          <div *ngIf="errorMessage" class="error-container">
-            <p class="error-message">{{ errorMessage }}</p>
-          </div>
-
-          <!-- Invoice Details (when loaded) -->
-          <div class="payment-details" *ngIf="invoiceData && !isLoading">
-            <h3>Invoice Details</h3>
-            <div class="detail-grid">
-              <div class="detail-item">
-                <strong>Invoice Number:</strong> {{ invoiceData.invoiceNumber }}
-              </div>
-            </div>
-
-            <h3>Receiver Information</h3>
-            <div class="detail-grid">
-              <div class="detail-item">
-                <strong>Name:</strong> {{ invoiceData.receiverName }}
-              </div>
-              <div class="detail-item">
-                <strong>Address:</strong> {{ invoiceData.receiverAddress }}
-              </div>
-              <div class="detail-item">
-                <strong>PIN Code:</strong> {{ invoiceData.receiverPin }}
-              </div>
-              <div class="detail-item">
-                <strong>Mobile:</strong> {{ invoiceData.receiverMobile }}
-              </div>
-            </div>
-
-            <h3>Parcel Information</h3>
-            <div class="detail-grid">
-              <div class="detail-item">
-                <strong>Weight:</strong> {{ invoiceData.parcelWeight }}g
-              </div>
-              <div class="detail-item">
-                <strong>Contents:</strong> {{ invoiceData.parcelContents }}
-              </div>
-              <div class="detail-item">
-                <strong>Delivery Type:</strong> {{ invoiceData.deliveryType }}
-              </div>
-              <div class="detail-item">
-                <strong>Packing Preference:</strong> {{ invoiceData.packingPreference }}
-              </div>
-            </div>
-
-            <h3>Timing Information</h3>
-            <div class="detail-grid">
-              <div class="detail-item">
-                <strong>Pickup Time:</strong> {{ invoiceData.pickupTime ? (invoiceData.pickupTime | date:'medium') : 'Scheduled' }}
-              </div>
-              <div class="detail-item">
-                <strong>Drop-off Time:</strong> {{ invoiceData.dropoffTime ? (invoiceData.dropoffTime | date:'medium') : 'Scheduled' }}
-              </div>
-              <div class="detail-item">
-                <strong>Payment Time:</strong> {{ invoiceData.paymentTime ? (invoiceData.paymentTime | date:'medium') : (transactionDate | date:'medium') }}
-              </div>
-            </div>
-
-            <h3>Payment Information</h3>
-            <div class="detail-grid">
-              <div class="detail-item">
-                <strong>Service Cost:</strong> ₹{{ invoiceData.serviceCost | number:'1.2-2' }}
-              </div>
-              <div class="detail-item">
-                <strong>Payment Type:</strong> Credit/Debit Card
-              </div>
-              <div class="detail-item">
-                <strong>Status:</strong> PAID
-              </div>
-            </div>
-          </div>
-
-          <div class="next-steps">
-            <h3>Next Steps</h3>
-            <ul>
-              <li>Customer will receive a confirmation email shortly</li>
-              <li>Track the package using the booking ID</li>
-              <li>Schedule pickup with the customer</li>
-            </ul>
+          <div class="error-state" *ngIf="invoiceError">
+            <mat-icon>error</mat-icon>
+            <p>{{ invoiceError }}</p>
           </div>
         </mat-card-content>
 
         <mat-card-actions>
-          <button mat-raised-button color="primary" (click)="goToDashboard()">
-            Go to Dashboard
-          </button>
-          <button mat-stroked-button (click)="downloadInvoice()" [disabled]="!bookingId || isLoading">
+          <button mat-raised-button color="primary" (click)="downloadInvoice()" [disabled]="!invoiceData || isDownloading">
             <mat-icon>download</mat-icon>
-            Download Invoice
+            {{ isDownloading ? 'Downloading...' : 'Download Invoice' }}
+            <mat-spinner diameter="20" *ngIf="isDownloading"></mat-spinner>
+          </button>
+          <button mat-stroked-button (click)="goToDashboard()" class="dashboard-btn">
+            <mat-icon>dashboard</mat-icon>
+            Go to Dashboard
           </button>
         </mat-card-actions>
       </mat-card>
@@ -270,18 +275,21 @@ import { PaymentService } from '../../../services/payment.service';
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     }
 
-    .next-steps {
-      margin: 30px 0;
-      text-align: left;
+    .invoice-details {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 107, 53, 0.1);
       border-radius: 12px;
       padding: 24px;
+      margin: 20px 0;
+      text-align: left;
     }
 
-    .next-steps h3 {
+    .invoice-details h3 {
       color: #ff6b35;
-      margin-bottom: 15px;
+      border-bottom: 2px solid rgba(255, 107, 53, 0.3);
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+      margin-top: 20px;
       font-size: 1.3rem;
       font-weight: 700;
       display: flex;
@@ -289,22 +297,65 @@ import { PaymentService } from '../../../services/payment.service';
       gap: 12px;
     }
 
-    .next-steps ul {
-      padding-left: 20px;
-      margin: 0;
+    .invoice-details h3:first-child {
+      margin-top: 0;
     }
 
-    .next-steps li {
-      margin: 10px 0;
+    .invoice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .invoice-section {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 107, 53, 0.1);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .invoice-section h4 {
+      color: #ff6b35;
+      border-bottom: 2px solid rgba(255, 107, 53, 0.3);
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+      margin-top: 20px;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .invoice-section h4:first-child {
+      margin-top: 0;
+    }
+
+    .loading-state, .error-state {
+      text-align: center;
+      padding: 20px;
+      color: #ff6b35;
+    }
+
+    .loading-state mat-spinner {
+      margin-bottom: 15px;
+    }
+
+    .loading-state p, .error-state p {
+      font-size: 1.1rem;
       color: #e0e0e0;
-      line-height: 1.6;
+    }
+
+    .error-state mat-icon {
+      font-size: 2em;
+      margin-bottom: 15px;
+      color: #ff6b35;
     }
 
     mat-card-actions {
       display: flex;
       justify-content: center;
-      gap: 15px;
+      gap: 20px;
       margin-top: 30px;
+      flex-wrap: wrap;
     }
 
     mat-card-actions button {
@@ -319,37 +370,92 @@ import { PaymentService } from '../../../services/payment.service';
       color: #fff;
       border: none;
       box-shadow: 0 8px 32px rgba(255, 107, 53, 0.3);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     mat-card-actions button[color="primary"]:hover {
       transform: translateY(-2px);
       box-shadow: 0 12px 40px rgba(255, 107, 53, 0.4);
+      background: linear-gradient(135deg, #f7931e 0%, #ff6b35 100%);
+    }
+
+    mat-card-actions button[color="primary"]:disabled {
+      background: rgba(255, 107, 53, 0.3);
+      color: rgba(255, 255, 255, 0.6);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    mat-card-actions button[color="primary"]:disabled:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    mat-card-actions button[color="primary"] mat-spinner {
+      margin-left: 8px;
+      display: inline-block;
+    }
+
+    mat-card-actions button[color="primary"] mat-icon {
+      margin-right: 8px;
     }
 
     mat-card-actions button.mat-stroked-button {
-      border: 2px solid rgba(255, 107, 53, 0.5);
+      border: 2px solid #ff6b35;
       color: #ff6b35;
       background: rgba(255, 107, 53, 0.1);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     mat-card-actions button.mat-stroked-button:hover {
       background: rgba(255, 107, 53, 0.2);
-      border-color: #ff6b35;
+      border-color: #f7931e;
+      color: #f7931e;
       transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(255, 107, 53, 0.2);
     }
 
-    .loading-container, .error-container {
-      text-align: center;
-      padding: 20px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+    .dashboard-btn {
+      background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+      color: #ff6b35 !important;
+      border: none;
       border-radius: 12px;
-      margin: 20px 0;
+      padding: 16px 32px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(255, 107, 53, 0.2);
     }
 
-    .error-message {
-      color: #ff6b6b;
-      font-weight: bold;
+    .dashboard-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+    }
+
+    .download-btn {
+      background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 16px 32px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(255, 107, 53, 0.2);
+    }
+
+    .download-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
     }
 
     @media (max-width: 768px) {
@@ -373,6 +479,12 @@ import { PaymentService } from '../../../services/payment.service';
       mat-card-actions {
         flex-direction: column;
         align-items: center;
+        gap: 15px;
+      }
+
+      mat-card-actions button {
+        width: 100%;
+        max-width: 300px;
       }
     }
 
@@ -388,10 +500,11 @@ export class OfficerPaymentSuccessComponent implements OnInit {
   transactionId: string = '';
   amount: number = 0;
   transactionDate: Date = new Date();
-  invoiceData: any = null;
   bookingId: string = '';
-  isLoading: boolean = false;
-  errorMessage: string = '';
+  invoiceData: InvoiceData | null = null;
+  isLoadingInvoice: boolean = true;
+  invoiceError: string | null = null;
+  isDownloading: boolean = false;
 
   constructor(
     private router: Router,
@@ -409,48 +522,38 @@ export class OfficerPaymentSuccessComponent implements OnInit {
       this.amount = parseFloat(params['amount']) || 0;
       this.bookingId = params['bookingId'] || '';
       
-      console.log('Booking ID from params:', this.bookingId);
-      
-      if (this.bookingId) {
-        this.loadInvoiceData();
-      } else {
+      if (!this.bookingId) {
         console.error('No booking ID found in query params');
-        this.errorMessage = 'No booking ID found';
+        this.snackBar.open('No booking ID found', 'Close', { duration: 3000 });
+        this.router.navigate(['/officer/dashboard']);
+      } else {
+        this.loadInvoiceDetails();
       }
     });
   }
 
-  loadInvoiceData() {
-    console.log('Loading invoice data for booking ID:', this.bookingId);
-    this.isLoading = true;
-    this.errorMessage = ''; // Clear previous errors
-    
+  formatDateTime(dateString: string): string {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+  }
+
+  private loadInvoiceDetails() {
+    this.isLoadingInvoice = true;
+    this.invoiceError = null;
     this.paymentService.getInvoiceDetails(this.bookingId).subscribe({
-      next: (response: any) => {
-        console.log('Invoice response:', response);
-        if (response.success) {
-          this.invoiceData = response.invoiceData;
-          console.log('Invoice data loaded:', this.invoiceData);
-          
-          // Debug: Check if pickup and dropoff times exist
-          if (this.invoiceData) {
-            console.log('Pickup time:', this.invoiceData.pickupTime);
-            console.log('Dropoff time:', this.invoiceData.dropoffTime);
-            console.log('Payment time:', this.invoiceData.paymentTime);
-          }
+      next: (data: any) => {
+        if (data.success && data.invoiceData) {
+          this.invoiceData = data.invoiceData;
         } else {
-          console.error('Invoice loading failed:', response.message);
-          this.snackBar.open(response.message || 'Failed to load invoice', 'Close', { duration: 3000 });
-          this.errorMessage = response.message || 'Failed to load invoice';
+          this.invoiceError = data.message || 'Invoice data not available';
         }
+        this.isLoadingInvoice = false;
       },
-      error: (error) => {
-        console.error('Invoice loading error:', error);
-        this.snackBar.open('Failed to load invoice', 'Close', { duration: 3000 });
-        this.errorMessage = 'Failed to load invoice';
-      },
-      complete: () => {
-        this.isLoading = false;
+      error: (error: any) => {
+        console.error('Error fetching invoice details:', error);
+        this.invoiceError = 'Failed to load invoice details. Please try again later.';
+        this.isLoadingInvoice = false;
       }
     });
   }
@@ -460,29 +563,31 @@ export class OfficerPaymentSuccessComponent implements OnInit {
   }
 
   downloadInvoice() {
-    console.log('Downloading invoice for booking ID:', this.bookingId);
-    
-    if (!this.bookingId) {
-      this.snackBar.open('Booking ID not found', 'Close', { duration: 3000 });
+    if (!this.invoiceData) {
+      this.snackBar.open('No invoice data available to download.', 'Close', { duration: 3000 });
       return;
     }
 
+    this.isDownloading = true;
     this.paymentService.downloadInvoicePdf(this.bookingId).subscribe({
-      next: (response: any) => {
-        console.log('PDF download response received');
-        // Create blob and download
+      next: (response: Blob) => {
         const blob = new Blob([response], { type: 'application/pdf' });
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `invoice_${this.bookingId}.pdf`;
+        link.download = `invoice-${this.invoiceData?.invoiceNumber || this.bookingId}.pdf`;
+        document.body.appendChild(link);
         link.click();
+        document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
-        this.snackBar.open('Invoice downloaded successfully', 'Close', { duration: 3000 });
+        this.snackBar.open('Invoice downloaded successfully!', 'Close', { duration: 3000 });
       },
-      error: (error) => {
-        console.error('PDF download error:', error);
-        this.snackBar.open('Failed to download invoice', 'Close', { duration: 3000 });
+      error: (error: any) => {
+        console.error('Error downloading invoice:', error);
+        this.snackBar.open('Failed to download invoice. Please try again later.', 'Close', { duration: 3000 });
+      },
+      complete: () => {
+        this.isDownloading = false;
       }
     });
   }

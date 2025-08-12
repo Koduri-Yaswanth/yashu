@@ -81,19 +81,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
                   <td mat-cell *matCellDef="let feedback">{{ feedback.createdAt | date:'medium' }}</td>
                 </ng-container>
 
-                <ng-container matColumnDef="actions">
-                  <th mat-header-cell *matHeaderCellDef>Actions</th>
-                  <td mat-cell *matCellDef="let feedback">
-                    <button mat-button class="action-btn view-btn" (click)="viewFeedback(feedback)">
-                      <mat-icon>visibility</mat-icon>
-                      View
-                    </button>
-                    <button mat-button class="action-btn respond-btn" (click)="respondToFeedback(feedback)">
-                      <mat-icon>reply</mat-icon>
-                      Respond
-                    </button>
-                  </td>
-                </ng-container>
+
 
                 <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
                 <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
@@ -268,46 +256,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
       white-space: nowrap;
     }
 
-    .action-btn {
-      margin: 0 4px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      transition: all 0.3s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
 
-    .action-btn mat-icon {
-      font-size: 16px;
-      width: 16px;
-      height: 16px;
-    }
-
-    .view-btn {
-      background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
-      color: #fff;
-      border: none;
-    }
-
-    .view-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
-    }
-
-    .respond-btn {
-      background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
-      color: #fff;
-      border: none;
-    }
-
-    .respond-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4);
-    }
 
     .feedback-table ::ng-deep .mat-mdc-paginator {
       background: rgba(255, 255, 255, 0.05);
@@ -351,10 +300,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
         font-size: 0.8rem;
       }
 
-      .action-btn {
-        margin: 2px;
-        font-size: 0.7rem;
-      }
+
 
       .description-cell {
         max-width: 200px;
@@ -374,7 +320,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
 })
 export class OfficerFeedbackComponent implements OnInit {
   feedbacks: Feedback[] = [];
-  displayedColumns: string[] = ['orderId', 'customerName', 'description', 'rating', 'dateTime', 'actions'];
+  displayedColumns: string[] = ['orderId', 'customerName', 'description', 'rating', 'dateTime'];
   currentPage = 0;
   pageSize = 10;
   totalElements = 0;
@@ -389,11 +335,17 @@ export class OfficerFeedbackComponent implements OnInit {
   }
 
   loadFeedbacks() {
+    console.log('Loading feedbacks...');
     this.feedbackService.getAllFeedbacks(this.currentPage, this.pageSize).subscribe({
-      next: (response: FeedbackPage) => {
-        this.feedbacks = response.content || [];
-        this.totalElements = response.totalElements || 0;
-        this.currentPage = response.currentPage || 0;
+      next: (response: Feedback[]) => {
+        console.log('Feedback response received:', response);
+        this.feedbacks = response || [];
+        this.totalElements = response.length || 0;
+        
+        console.log('Feedbacks loaded:', this.feedbacks.length);
+        if (this.feedbacks.length > 0) {
+          console.log('First feedback:', this.feedbacks[0]);
+        }
       },
       error: (error) => {
         console.error('Error loading feedbacks:', error);
@@ -412,13 +364,5 @@ export class OfficerFeedbackComponent implements OnInit {
     this.loadFeedbacks();
   }
 
-  viewFeedback(feedback: any) {
-    console.log('Viewing feedback:', feedback);
-    this.snackBar.open(`Viewing feedback for booking ${feedback.booking?.bookingId}`, 'Close', { duration: 2000 });
-  }
 
-  respondToFeedback(feedback: any) {
-    console.log('Responding to feedback:', feedback);
-    this.snackBar.open(`Responding to feedback for booking ${feedback.booking?.bookingId}`, 'Close', { duration: 2000 });
-  }
 } 

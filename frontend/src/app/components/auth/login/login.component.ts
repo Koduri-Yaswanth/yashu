@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -46,28 +46,30 @@ import { NavbarComponent } from '../../shared/navbar.component';
             <mat-tab label="Customer Login" class="customer-tab">
               <form [formGroup]="customerLoginForm" (ngSubmit)="customerLogin()" class="login-form">
                 <div class="form-field-container">
-                  <label class="field-label">Customer ID</label>
-                  <mat-form-field appearance="outline" class="form-field">
-                    <input matInput formControlName="email" type="text">
-                    <mat-error *ngIf="customerLoginForm.get('email')?.hasError('required')">
-                      Customer ID is required
-                    </mat-error>
+                  <label class="field-label">Customer ID (Unique ID)</label>
+                  <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError(customerLoginForm, 'email')">
+                    <input matInput formControlName="email" type="text" placeholder="Enter your Customer ID (e.g., CUST123456789)" (blur)="onFieldBlur(customerLoginForm, 'email')">
                   </mat-form-field>
+                  <div class="error-message" *ngIf="hasFieldError(customerLoginForm, 'email')">
+                    {{ getFieldErrorMessage(customerLoginForm, 'email') }}
+                  </div>
                 </div>
 
                 <div class="form-field-container">
                   <label class="field-label">Password</label>
-                  <mat-form-field appearance="outline" class="form-field">
+                  <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError(customerLoginForm, 'password')">
                     <input matInput [type]="showCustomerPassword ? 'text' : 'password'" 
-                           formControlName="password">
+                           formControlName="password" 
+                           placeholder="Enter your password"
+                           (blur)="onFieldBlur(customerLoginForm, 'password')">
                     <button mat-icon-button matSuffix (click)="toggleCustomerPasswordVisibility()" 
                             [attr.aria-label]="'Hide password'" [attr.aria-pressed]="showCustomerPassword">
                       <mat-icon>{{ showCustomerPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
                     </button>
-                    <mat-error *ngIf="customerLoginForm.get('password')?.hasError('required')">
-                      Password is required
-                    </mat-error>
                   </mat-form-field>
+                  <div class="error-message" *ngIf="hasFieldError(customerLoginForm, 'password')">
+                    {{ getFieldErrorMessage(customerLoginForm, 'password') }}
+                  </div>
                 </div>
 
                 <button mat-raised-button type="submit" 
@@ -76,34 +78,40 @@ import { NavbarComponent } from '../../shared/navbar.component';
                   <mat-spinner diameter="20" *ngIf="isLoading"></mat-spinner>
                   <span *ngIf="!isLoading">Customer Login</span>
                 </button>
+                
+                <div class="help-text">
+                  <p><strong>Note:</strong> Use your Customer ID (Unique ID), not your email address. Your Customer ID was provided during registration.</p>
+                </div>
               </form>
             </mat-tab>
 
             <mat-tab label="Officer Login" class="officer-tab">
               <form [formGroup]="officerLoginForm" (ngSubmit)="officerLogin()" class="login-form">
                 <div class="form-field-container">
-                  <label class="field-label">Officer ID</label>
-                  <mat-form-field appearance="outline" class="form-field">
-                    <input matInput formControlName="email" type="text">
-                    <mat-error *ngIf="officerLoginForm.get('email')?.hasError('required')">
-                      Officer ID is required
-                    </mat-error>
+                  <label class="field-label">Officer ID (Unique ID)</label>
+                  <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError(officerLoginForm, 'email')">
+                    <input matInput formControlName="email" type="text" placeholder="Enter your Officer ID (e.g., OFF123456789)" (blur)="onFieldBlur(officerLoginForm, 'email')">
                   </mat-form-field>
+                  <div class="error-message" *ngIf="hasFieldError(officerLoginForm, 'email')">
+                    {{ getFieldErrorMessage(officerLoginForm, 'email') }}
+                  </div>
                 </div>
 
                 <div class="form-field-container">
                   <label class="field-label">Password</label>
-                  <mat-form-field appearance="outline" class="form-field">
+                  <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError(officerLoginForm, 'password')">
                     <input matInput [type]="showOfficerPassword ? 'text' : 'password'" 
-                           formControlName="password">
+                           formControlName="password" 
+                           placeholder="Enter your password"
+                           (blur)="onFieldBlur(officerLoginForm, 'password')">
                     <button mat-icon-button matSuffix (click)="toggleOfficerPasswordVisibility()" 
                             [attr.aria-label]="'Hide password'" [attr.aria-pressed]="showOfficerPassword">
                       <mat-icon>{{ showOfficerPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
                     </button>
-                    <mat-error *ngIf="officerLoginForm.get('password')?.hasError('required')">
-                      Password is required
-                    </mat-error>
                   </mat-form-field>
+                  <div class="error-message" *ngIf="hasFieldError(officerLoginForm, 'password')">
+                    {{ getFieldErrorMessage(officerLoginForm, 'password') }}
+                  </div>
                 </div>
 
                 <button mat-raised-button type="submit" 
@@ -112,6 +120,10 @@ import { NavbarComponent } from '../../shared/navbar.component';
                   <mat-spinner diameter="20" *ngIf="isLoading"></mat-spinner>
                   <span *ngIf="!isLoading">Officer Login</span>
                 </button>
+                
+                <div class="help-text">
+                  <p><strong>Note:</strong> Use your Officer ID (Unique ID), not your email address. Your Officer ID was provided during registration.</p>
+                </div>
               </form>
             </mat-tab>
           </mat-tab-group>
@@ -191,36 +203,55 @@ import { NavbarComponent } from '../../shared/navbar.component';
       color: #fff;
     }
 
+    /* Force tab colors with higher specificity */
     .login-tabs ::ng-deep .mat-mdc-tab-label {
-      color: #a0a0a0;
+      color: #a0a0a0 !important;
       font-weight: 500;
       font-size: 1rem;
     }
 
     .login-tabs ::ng-deep .mat-mdc-tab-label.mat-mdc-tab-label-active {
-      color: #00bcd4;
+      color: #00bcd4 !important;
     }
 
     /* Customer Login Tab - Cyan */
     .login-tabs ::ng-deep .mat-mdc-tab-label:nth-child(1) {
-      color: #00bcd4;
+      color: #00bcd4 !important;
     }
 
     .login-tabs ::ng-deep .mat-mdc-tab-label:nth-child(1).mat-mdc-tab-label-active {
-      color: #00bcd4;
+      color: #00bcd4 !important;
     }
 
     /* Officer Login Tab - Orange */
     .login-tabs ::ng-deep .mat-mdc-tab-label:nth-child(2) {
-      color: #ff6b35;
+      color: #ff6b35 !important;
     }
 
     .login-tabs ::ng-deep .mat-mdc-tab-label:nth-child(2).mat-mdc-tab-label-active {
-      color: #ff6b35;
+      color: #ff6b35 !important;
     }
 
+    /* Additional force overrides for Material Design */
+    .login-tabs ::ng-deep .mat-mdc-tab-label-content {
+      color: inherit !important;
+    }
+
+    .login-tabs ::ng-deep .mat-mdc-tab-label.mat-mdc-tab-label-active .mat-mdc-tab-label-content {
+      color: inherit !important;
+    }
+
+    /* Ink bar styling */
     .login-tabs ::ng-deep .mat-mdc-ink-bar {
-      background-color: #00bcd4;
+      background-color: #00bcd4 !important;
+    }
+
+    .login-tabs.customer-active ::ng-deep .mat-mdc-ink-bar {
+      background-color: #00bcd4 !important;
+    }
+
+    .login-tabs.officer-active ::ng-deep .mat-mdc-ink-bar {
+      background-color: #ff6b35 !important;
     }
 
     /* Customer tab styling */
@@ -241,17 +272,26 @@ import { NavbarComponent } from '../../shared/navbar.component';
       color: #ff6b35 !important;
     }
 
-    /* Ink bar styling */
-    .login-tabs ::ng-deep .mat-mdc-ink-bar {
-      background-color: #00bcd4 !important;
+    /* Force tab text colors with maximum specificity */
+    .login-tabs ::ng-deep .mat-mdc-tab-label span {
+      color: inherit !important;
     }
 
-    .login-tabs.customer-active ::ng-deep .mat-mdc-ink-bar {
-      background-color: #00bcd4 !important;
+    .login-tabs ::ng-deep .mat-mdc-tab-label.mat-mdc-tab-label-active span {
+      color: inherit !important;
     }
 
-    .login-tabs.officer-active ::ng-deep .mat-mdc-ink-bar {
-      background-color: #ff6b35 !important;
+    /* Ensure tab colors are visible on all states */
+    .login-tabs ::ng-deep .mat-mdc-tab-label:not(.mat-mdc-tab-label-active) {
+      color: #a0a0a0 !important;
+    }
+
+    .login-tabs ::ng-deep .mat-mdc-tab-label:nth-child(1):not(.mat-mdc-tab-label-active) {
+      color: #00bcd4 !important;
+    }
+
+    .login-tabs ::ng-deep .mat-mdc-tab-label:nth-child(2):not(.mat-mdc-tab-label-active) {
+      color: #ff6b35 !important;
     }
 
     .login-form {
@@ -316,7 +356,15 @@ import { NavbarComponent } from '../../shared/navbar.component';
     }
 
     .form-field ::ng-deep .mat-mdc-form-field-subscript-wrapper {
-      display: none;
+      display: none !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-error {
+      display: none !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-error-wrapper {
+      display: none !important;
     }
 
     /* Additional form field enhancements */
@@ -342,11 +390,20 @@ import { NavbarComponent } from '../../shared/navbar.component';
     }
 
     .form-field ::ng-deep .mat-mdc-form-field-error {
-      color: #ff6b6b;
-      font-size: 0.85rem;
-      margin-top: 8px;
-      font-weight: 500;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      color: #ff6b6b !important;
+      font-size: 0.85rem !important;
+      margin-top: 8px !important;
+      font-weight: 500 !important;
+      display: block !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      position: static !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field.mat-form-field-invalid .mat-mdc-form-field-subscript-wrapper {
+      display: block !important;
+      height: auto !important;
+      overflow: visible !important;
     }
 
     .login-button {
@@ -413,6 +470,42 @@ import { NavbarComponent } from '../../shared/navbar.component';
       color: #0097a7;
     }
 
+    .help-text {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      color: #a0a0a0;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .error-message {
+      color: #ff6b6b;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      font-weight: 500;
+      padding: 8px 12px;
+      background: rgba(255, 107, 107, 0.1);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      border-radius: 6px;
+      margin-left: 4px;
+      display: block;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     @media (max-width: 768px) {
       .login-container {
         padding: 60px 20px 20px;
@@ -446,7 +539,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
     }
   `]
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   customerLoginForm: FormGroup;
   officerLoginForm: FormGroup;
   isLoading = false;
@@ -461,14 +554,101 @@ export class LoginComponent {
     private snackBar: MatSnackBar
   ) {
     this.customerLoginForm = this.fb.group({
-      email: ['', Validators.required],
-      password: ['', Validators.required]
+      email: ['', [Validators.required]],
+      password: ['', [Validators.required, Validators.minLength(6)]]
     });
 
     this.officerLoginForm = this.fb.group({
-      email: ['', Validators.required],
-      password: ['', Validators.required]
+      email: ['', [Validators.required]],
+      password: ['', [Validators.required, Validators.minLength(6)]]
     });
+
+    this.customerLoginForm.valueChanges.subscribe(() => {
+      this.triggerValidation(this.customerLoginForm);
+    });
+
+    this.officerLoginForm.valueChanges.subscribe(() => {
+      this.triggerValidation(this.officerLoginForm);
+    });
+  }
+
+  ngOnInit() {
+    this.customerLoginForm = this.fb.group({
+      email: ['', [Validators.required]],
+      password: ['', [Validators.required, Validators.minLength(6)]]
+    });
+
+    this.officerLoginForm = this.fb.group({
+      email: ['', [Validators.required]],
+      password: ['', [Validators.required, Validators.minLength(6)]]
+    });
+
+    this.customerLoginForm.valueChanges.subscribe(() => {
+      this.triggerValidation(this.customerLoginForm);
+    });
+
+    this.officerLoginForm.valueChanges.subscribe(() => {
+      this.triggerValidation(this.officerLoginForm);
+    });
+  }
+
+  private triggerValidation(form: FormGroup) {
+    Object.keys(form.controls).forEach(key => {
+      const control = form.get(key);
+      if (control) {
+        control.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+      }
+    });
+  }
+
+  hasFieldError(form: FormGroup, fieldName: string): boolean {
+    const field = form.get(fieldName);
+    if (!field) return false;
+    
+    return field.invalid && (field.touched || field.dirty);
+  }
+
+  getFieldErrorMessage(form: FormGroup, fieldName: string): string {
+    const field = form.get(fieldName);
+    if (!field || !field.errors) return '';
+    
+    if (field.errors['required']) {
+      return `${this.getFieldDisplayName(fieldName)} is required`;
+    }
+    if (field.errors['pattern']) {
+      if (fieldName === 'email') {
+        return 'Please enter a valid ID';
+      }
+    }
+    if (field.errors['minlength']) {
+      const minLength = field.errors['minlength'].requiredLength;
+      return `${this.getFieldDisplayName(fieldName)} must be at least ${minLength} characters`;
+    }
+    
+    const errorKeys = Object.keys(field.errors);
+    for (const errorKey of errorKeys) {
+      if (field.errors[errorKey] && typeof field.errors[errorKey] === 'string') {
+        return field.errors[errorKey];
+      }
+    }
+    
+    return `${this.getFieldDisplayName(fieldName)} is invalid`;
+  }
+
+  private getFieldDisplayName(fieldName: string): string {
+    const displayNames: { [key: string]: string } = {
+      email: 'ID',
+      password: 'Password'
+    };
+    return displayNames[fieldName] || fieldName;
+  }
+
+  onFieldBlur(form: FormGroup, fieldName: string) {
+    const field = form.get(fieldName);
+    if (field) {
+      field.markAsTouched();
+      field.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+    }
   }
 
   toggleCustomerPasswordVisibility() {
@@ -493,7 +673,6 @@ export class LoginComponent {
           this.isLoading = false;
 
           if (response.success) {
-            // Store token and user info for customer
             localStorage.setItem('customer_token', response.token ?? '');
             localStorage.setItem('customer_user', JSON.stringify({
               id: response.id,
@@ -508,7 +687,6 @@ export class LoginComponent {
 
             this.snackBar.open('Login successful!', 'Close', { duration: 3000 });
 
-            // Redirect to customer dashboard
             this.router.navigate(['/customer/dashboard']);
           } else {
             this.snackBar.open(response.message || 'Login failed', 'Close', { duration: 3000 });
@@ -516,17 +694,29 @@ export class LoginComponent {
         },
         error: (error) => {
           this.isLoading = false;
+          console.error('Customer login error:', error);
           
-          let errorMessage = 'Login failed. Please try again.';
-          if (error.error && error.error.message) {
-            errorMessage = error.error.message;
+          if (error.error && error.error.errors) {
+            this.handleBackendValidationErrors(this.customerLoginForm, error.error.errors);
+          } else {
+            let errorMessage = 'Login failed. Please try again.';
+            
+            if (error.error && error.error.message) {
+              errorMessage = error.error.message;
+            } else if (error.status === 401) {
+              errorMessage = 'Authentication failed. Please check your Customer ID and password.';
+            } else if (error.status === 404) {
+              errorMessage = 'Customer ID not found. Please check your ID or register first.';
+            } else if (error.status === 400) {
+              errorMessage = 'Invalid Customer ID or password. Please check your credentials.';
+            }
+            
+            this.snackBar.open(errorMessage, 'Close', { duration: 5000 });
           }
-          
-          this.snackBar.open(errorMessage, 'Close', { duration: 3000 });
         }
       });
     } else {
-      this.snackBar.open('Please fill all fields correctly', 'Close', { duration: 3000 });
+      this.markFormGroupTouched(this.customerLoginForm);
     }
   }
 
@@ -535,44 +725,119 @@ export class LoginComponent {
       this.isLoading = true;
       const loginData = this.officerLoginForm.value;
 
+      console.log('Officer login attempt:', loginData);
+      console.log('Tokens before login:', {
+        customer_token: localStorage.getItem('customer_token') ? 'EXISTS' : 'NOT_EXISTS',
+        officer_token: localStorage.getItem('officer_token') ? 'EXISTS' : 'NOT_EXISTS'
+      });
+
       this.authService.officerLogin(loginData).subscribe({
         next: (response) => {
           this.isLoading = false;
+          
+          console.log('=== Frontend Officer Login Response ===');
+          console.log('Full response object:', response);
+          console.log('Response type:', typeof response);
+          console.log('Response success:', response.success);
+          console.log('Response message:', response.message);
+          console.log('Response token:', response.token);
+          console.log('Response role:', response.role);
+          console.log('=== End Frontend Response ===');
 
           if (response.success) {
-            // Store token and user info for officer
+            console.log('Officer login successful, storing new officer token...');
+            
             localStorage.setItem('officer_token', response.token ?? '');
             localStorage.setItem('officer_user', JSON.stringify({
               id: response.id,
-              officerName: response.customerName, // Use officerName instead of customerName
+              officerName: response.customerName,
               email: response.email,
               countryCode: response.countryCode,
               mobileNumber: response.mobileNumber,
               address: response.address,
               role: response.role,
-              uniqueId: response.uniqueId,
-              officerId: response.uniqueId // Add officerId for clarity
+              uniqueId: response.uniqueId
             }));
 
+            console.log('New tokens after login:', {
+              customer_token: localStorage.getItem('customer_token') ? 'EXISTS' : 'NOT_EXISTS',
+              officer_token: localStorage.getItem('officer_token') ? 'EXISTS' : 'NOT_EXISTS'
+            });
+
             this.snackBar.open('Login successful!', 'Close', { duration: 3000 });
-            this.router.navigate(['/officer/dashboard']);
+
+            console.log('Attempting to navigate to /officer/dashboard...');
+            this.router.navigate(['/officer/dashboard']).then(
+              (result) => {
+                console.log('Navigation result:', result);
+                if (result) {
+                  console.log('Successfully navigated to officer dashboard');
+                } else {
+                  console.log('Navigation failed - result is false');
+                }
+              },
+              (error) => {
+                console.error('Navigation error:', error);
+              }
+            );
           } else {
+            console.log('Response indicates failure, showing error message');
             this.snackBar.open(response.message || 'Login failed', 'Close', { duration: 3000 });
           }
         },
         error: (error) => {
           this.isLoading = false;
+          console.error('Officer login error:', error);
           
-          let errorMessage = 'Login failed. Please try again.';
-          if (error.error && error.error.message) {
-            errorMessage = error.error.message;
+          if (error.error && error.error.errors) {
+            this.handleBackendValidationErrors(this.officerLoginForm, error.error.errors);
+          } else {
+            let errorMessage = 'Login failed. Please try again.';
+            
+            if (error.error && error.error.message) {
+              errorMessage = error.error.message;
+            } else if (error.status === 401) {
+              errorMessage = 'Authentication failed. Please check your Officer ID and password.';
+            } else if (error.status === 404) {
+              errorMessage = 'Officer ID not found. Please check your ID or register first.';
+            } else if (error.status === 400) {
+              errorMessage = 'Invalid Officer ID or password. Please check your credentials.';
+            }
+            
+            this.snackBar.open(errorMessage, 'Close', { duration: 5000 });
           }
-          
-          this.snackBar.open(errorMessage, 'Close', { duration: 3000 });
         }
       });
     } else {
-      this.snackBar.open('Please fill all fields correctly', 'Close', { duration: 3000 });
+      this.markFormGroupTouched(this.officerLoginForm);
     }
+  }
+
+  private handleBackendValidationErrors(form: FormGroup, errors: any) {
+    Object.keys(form.controls).forEach(key => {
+      const control = form.get(key);
+      if (control) {
+        control.setErrors(null);
+      }
+    });
+
+    Object.keys(errors).forEach(fieldName => {
+      const control = form.get(fieldName);
+      if (control) {
+        control.setErrors({ [fieldName]: errors[fieldName] });
+        control.markAsTouched();
+      }
+    });
+
+    this.snackBar.open('Please correct the validation errors below', 'Close', { duration: 5000 });
+  }
+
+  private markFormGroupTouched(form: FormGroup) {
+    Object.keys(form.controls).forEach(key => {
+      const control = form.get(key);
+      if (control) {
+        control.markAsTouched();
+      }
+    });
   }
 } 

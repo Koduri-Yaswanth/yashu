@@ -1,7 +1,6 @@
 package com.courier.model;
 
 public enum ParcelStatus {
-    NEW("New"),
     SCHEDULED("Scheduled"),
     PICKED_UP("Picked Up"),
     ASSIGNED("Assigned"),

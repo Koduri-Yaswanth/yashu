@@ -7,7 +7,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { NavbarComponent } from '../../shared/navbar.component';
+import { FeedbackService } from '../../../services/feedback.service';
+import { Feedback, FeedbackPage } from '../../../models/feedback.model';
 
 @Component({
   selector: 'app-officer-feedback',
@@ -20,6 +23,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
     MatButtonModule,
     MatIconModule,
     MatChipsModule,
+    MatProgressSpinnerModule,
     NavbarComponent
   ],
   template: `
@@ -37,20 +41,38 @@ import { NavbarComponent } from '../../shared/navbar.component';
           <mat-card-header>
             <mat-card-title>Customer Feedback</mat-card-title>
             <mat-card-subtitle>View all customer feedback and ratings</mat-card-subtitle>
+            <div class="header-actions">
+              <button mat-button color="primary" (click)="refreshFeedback()" [disabled]="isLoading">
+                <mat-icon>refresh</mat-icon>
+                Refresh
+              </button>
+            </div>
           </mat-card-header>
 
           <mat-card-content>
+            <!-- Loading Spinner -->
+            <div *ngIf="isLoading" class="loading-container">
+              <mat-spinner diameter="50"></mat-spinner>
+              <p>Loading feedback...</p>
+            </div>
+
+            <!-- Error Message -->
+            <div *ngIf="errorMessage" class="error-message">
+              <mat-icon>error</mat-icon>
+              <p>{{ errorMessage }}</p>
+            </div>
+
             <!-- Feedback Table -->
-            <div class="table-container">
+            <div class="table-container" *ngIf="!isLoading && !errorMessage">
               <table mat-table [dataSource]="feedbackList" class="feedback-table">
                 <ng-container matColumnDef="customerName">
                   <th mat-header-cell *matHeaderCellDef>Customer Name</th>
-                  <td mat-cell *matCellDef="let feedback">{{ feedback.customerName }}</td>
+                  <td mat-cell *matCellDef="let feedback">{{ feedback.customer?.customerName || 'N/A' }}</td>
                 </ng-container>
 
                 <ng-container matColumnDef="bookingId">
                   <th mat-header-cell *matHeaderCellDef>Booking ID</th>
-                  <td mat-cell *matCellDef="let feedback">{{ feedback.bookingId }}</td>
+                  <td mat-cell *matCellDef="let feedback">{{ feedback.booking?.bookingId || 'N/A' }}</td>
                 </ng-container>
 
                 <ng-container matColumnDef="rating">
@@ -69,7 +91,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
                   <th mat-header-cell *matHeaderCellDef>Description</th>
                   <td mat-cell *matCellDef="let feedback">
                     <div class="description-cell">
-                      {{ feedback.description }}
+                      {{ feedback.feedbackDescription || 'No description' }}
                     </div>
                   </td>
                 </ng-container>
@@ -188,6 +210,14 @@ import { NavbarComponent } from '../../shared/navbar.component';
       font-size: 1.1rem;
       color: #a0a0a0;
       margin: 0;
+    }
+
+    .header-actions {
+      margin-left: auto;
+    }
+
+    .header-actions button {
+      margin-left: 8px;
     }
 
     .table-container {
@@ -344,10 +374,45 @@ import { NavbarComponent } from '../../shared/navbar.component';
         font-size: 2rem;
       }
 
-      .feedback-table ::ng-deep .mat-mdc-cell {
-        padding: 12px 8px;
-        font-size: 0.8rem;
-      }
+          .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      gap: 16px;
+    }
+
+    .loading-container p {
+      color: #666;
+      margin: 0;
+    }
+
+    .error-message {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px;
+      background: #ffebee;
+      border: 1px solid #f44336;
+      border-radius: 8px;
+      color: #c62828;
+      margin: 20px 0;
+    }
+
+    .error-message mat-icon {
+      color: #f44336;
+    }
+
+    .error-message p {
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .feedback-table ::ng-deep .mat-mdc-cell {
+      padding: 12px 8px;
+      font-size: 0.8rem;
+    }
 
       .action-btn {
         margin: 2px;
@@ -371,44 +436,67 @@ import { NavbarComponent } from '../../shared/navbar.component';
   `]
 })
 export class FeedbackComponent implements OnInit {
-  feedbackList: any[] = [];
+  feedbackList: Feedback[] = [];
   displayedColumns: string[] = ['customerName', 'bookingId', 'rating', 'description', 'date', 'actions'];
   currentPage = 0;
   pageSize = 10;
   totalElements = 0;
+  isLoading = false;
+  errorMessage = '';
 
-  constructor(private snackBar: MatSnackBar) {}
+  constructor(
+    private feedbackService: FeedbackService,
+    private snackBar: MatSnackBar
+  ) {}
 
   ngOnInit() {
     this.loadFeedback();
   }
 
   loadFeedback() {
-    // Mock data for demonstration
-    this.feedbackList = [
-      {
-        customerName: 'John Doe',
-        bookingId: 'BK001',
-        rating: 5,
-        description: 'Excellent service! Package was delivered on time and in perfect condition.',
-        createdAt: new Date('2024-01-15')
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.feedbackService.getAllFeedbacks(this.currentPage, this.pageSize).subscribe({
+      next: (response: Feedback[]) => {
+        this.isLoading = false;
+        this.feedbackList = response || [];
+        this.totalElements = response.length || 0;
+        
+        console.log('Feedback loaded successfully:', response);
+        console.log('Total feedbacks:', this.totalElements);
+        console.log('Current page feedbacks:', this.feedbackList.length);
+        
+        // Log individual feedback items for debugging
+        if (this.feedbackList.length > 0) {
+          console.log('First feedback item:', this.feedbackList[0]);
+          console.log('Feedback structure:', {
+            id: this.feedbackList[0].id,
+            customer: this.feedbackList[0].customer,
+            booking: this.feedbackList[0].booking,
+            rating: this.feedbackList[0].rating,
+            description: this.feedbackList[0].feedbackDescription,
+            createdAt: this.feedbackList[0].createdAt
+          });
+        }
       },
-      {
-        customerName: 'Jane Smith',
-        bookingId: 'BK002',
-        rating: 4,
-        description: 'Good service overall. Package arrived safely.',
-        createdAt: new Date('2024-01-14')
-      },
-      {
-        customerName: 'Mike Johnson',
-        bookingId: 'BK003',
-        rating: 3,
-        description: 'Service was okay, but delivery was a bit delayed.',
-        createdAt: new Date('2024-01-13')
+      error: (error) => {
+        this.isLoading = false;
+        console.error('Error loading feedback:', error);
+        
+        if (error.status === 401) {
+          this.errorMessage = 'Authentication required. Please log in again.';
+        } else if (error.status === 403) {
+          this.errorMessage = 'Access denied. You do not have permission to view feedback.';
+        } else if (error.status === 404) {
+          this.errorMessage = 'No feedback found.';
+        } else {
+          this.errorMessage = 'Failed to load feedback. Please try again later.';
+        }
+        
+        this.snackBar.open(this.errorMessage, 'Close', { duration: 5000 });
       }
-    ];
-    this.totalElements = this.feedbackList.length;
+    });
   }
 
   getStars(rating: number): number[] {
@@ -418,16 +506,43 @@ export class FeedbackComponent implements OnInit {
   onPageChange(event: PageEvent) {
     this.currentPage = event.pageIndex;
     this.pageSize = event.pageSize;
+    // Since backend doesn't support pagination for feedback, we'll just reload
     this.loadFeedback();
   }
 
-  viewFeedback(feedback: any) {
+  viewFeedback(feedback: Feedback) {
     console.log('Viewing feedback:', feedback);
-    this.snackBar.open(`Viewing feedback for booking ${feedback.bookingId}`, 'Close', { duration: 2000 });
+    const bookingId = feedback.booking?.bookingId || 'Unknown';
+    const customerName = feedback.customer?.customerName || 'Unknown Customer';
+    
+    this.snackBar.open(`Viewing feedback from ${customerName} for booking ${bookingId}`, 'Close', { duration: 3000 });
+    
+    // Here you could open a dialog to show full feedback details
+    // For now, just log the details
+    console.log('Feedback Details:', {
+      customer: feedback.customer,
+      booking: feedback.booking,
+      rating: feedback.rating,
+      description: feedback.feedbackDescription,
+      createdAt: feedback.createdAt
+    });
   }
 
-  respondToFeedback(feedback: any) {
+  respondToFeedback(feedback: Feedback) {
     console.log('Responding to feedback:', feedback);
-    this.snackBar.open(`Responding to feedback for booking ${feedback.bookingId}`, 'Close', { duration: 2000 });
+    const bookingId = feedback.booking?.bookingId || 'Unknown';
+    const customerName = feedback.customer?.customerName || 'Unknown Customer';
+    
+    this.snackBar.open(`Responding to feedback from ${customerName} for booking ${bookingId}`, 'Close', { duration: 3000 });
+    
+    // Here you could open a dialog to compose a response
+    // For now, just log the action
+    console.log('Response action for feedback:', feedback.id);
+  }
+
+  refreshFeedback() {
+    this.currentPage = 0; // Reset to first page
+    this.loadFeedback();
+    this.snackBar.open('Refreshing feedback...', 'Close', { duration: 2000 });
   }
 } 

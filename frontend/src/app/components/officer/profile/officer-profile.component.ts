@@ -57,28 +57,22 @@ import { NavbarComponent } from '../../shared/navbar.component';
               </div>
               <div class="info-grid">
                 <div class="info-item">
-                  <span class="info-label">Officer ID:</span>
-                  <span class="info-value">{{ userInfo.uniqueId || userInfo.id }}</span>
+                  <strong>Officer ID:</strong> <span>{{ userInfo.uniqueId || userInfo.id }}</span>
                 </div>
                 <div class="info-item">
-                  <span class="info-label">Name:</span>
-                  <span class="info-value">{{ userInfo.officerName || userInfo.customerName }}</span>
+                  <strong>Name:</strong> <span>{{ userInfo.officerName || userInfo.customerName }}</span>
                 </div>
                 <div class="info-item">
-                  <span class="info-label">Email:</span>
-                  <span class="info-value">{{ userInfo.email }}</span>
+                  <strong>Email:</strong> <span>{{ userInfo.email }}</span>
                 </div>
                 <div class="info-item">
-                  <span class="info-label">Mobile:</span>
-                  <span class="info-value">{{ userInfo.countryCode }} {{ userInfo.mobileNumber }}</span>
+                  <strong>Mobile:</strong> <span>{{ userInfo.countryCode }} {{ userInfo.mobileNumber }}</span>
                 </div>
                 <div class="info-item">
-                  <span class="info-label">Address:</span>
-                  <span class="info-value">{{ userInfo.address }}</span>
+                  <strong>Address:</strong> <span>{{ userInfo.address }}</span>
                 </div>
                 <div class="info-item">
-                  <span class="info-label">Role:</span>
-                  <span class="info-value status-badge">{{ userInfo.role }}</span>
+                  <strong>Role:</strong> <span>{{ userInfo.role }}</span>
                 </div>
               </div>
             </div>
@@ -96,41 +90,41 @@ import { NavbarComponent } from '../../shared/navbar.component';
                 <div class="form-section">
                   <div class="form-field-container">
                     <label class="field-label">Current Password</label>
-                    <mat-form-field appearance="outline" class="form-field">
-                      <input matInput type="password" formControlName="currentPassword">
-                      <mat-error *ngIf="passwordForm.get('currentPassword')?.hasError('required')">
-                        Current password is required
-                      </mat-error>
+                    <mat-form-field appearance="outline" class="full-width" [class.mat-form-field-invalid]="passwordForm.get('currentPassword')?.invalid && passwordForm.get('currentPassword')?.touched">
+                      <input matInput type="password" formControlName="currentPassword" placeholder="Enter current password">
                     </mat-form-field>
+                    <div class="error-message" *ngIf="passwordForm.get('currentPassword')?.hasError('required') && passwordForm.get('currentPassword')?.touched">
+                      Current password is required
+                    </div>
                   </div>
 
                   <div class="form-field-container">
                     <label class="field-label">New Password</label>
-                    <mat-form-field appearance="outline" class="form-field">
-                      <input matInput type="password" formControlName="newPassword">
-                      <mat-error *ngIf="passwordForm.get('newPassword')?.hasError('required')">
-                        New password is required
-                      </mat-error>
-                      <mat-error *ngIf="passwordForm.get('newPassword')?.hasError('minlength')">
-                        Password must be at least 6 characters
-                      </mat-error>
-                      <mat-error *ngIf="passwordForm.get('newPassword')?.hasError('pattern')">
-                        Password must contain uppercase, lowercase, number, and special character
-                      </mat-error>
+                    <mat-form-field appearance="outline" class="full-width" [class.mat-form-field-invalid]="passwordForm.get('newPassword')?.invalid && passwordForm.get('newPassword')?.touched">
+                      <input matInput type="password" formControlName="newPassword" placeholder="Enter new password">
                     </mat-form-field>
+                    <div class="error-message" *ngIf="passwordForm.get('newPassword')?.hasError('required') && passwordForm.get('newPassword')?.touched">
+                      New password is required
+                    </div>
+                    <div class="error-message" *ngIf="passwordForm.get('newPassword')?.hasError('minlength') && passwordForm.get('newPassword')?.touched">
+                      Password must be at least 8 characters
+                    </div>
+                    <div class="error-message" *ngIf="passwordForm.get('newPassword')?.hasError('pattern') && passwordForm.get('newPassword')?.touched">
+                      Password must contain at least one uppercase letter, one lowercase letter, and one number
+                    </div>
                   </div>
 
                   <div class="form-field-container">
                     <label class="field-label">Confirm New Password</label>
-                    <mat-form-field appearance="outline" class="form-field">
-                      <input matInput type="password" formControlName="confirmPassword">
-                      <mat-error *ngIf="passwordForm.get('confirmPassword')?.hasError('required')">
-                        Confirm password is required
-                      </mat-error>
-                      <mat-error *ngIf="passwordForm.get('confirmPassword')?.hasError('passwordMismatch')">
-                        Passwords do not match
-                      </mat-error>
+                    <mat-form-field appearance="outline" class="full-width" [class.mat-form-field-invalid]="passwordForm.get('confirmPassword')?.invalid && passwordForm.get('confirmPassword')?.touched">
+                      <input matInput type="password" formControlName="confirmPassword" placeholder="Confirm new password">
                     </mat-form-field>
+                    <div class="error-message" *ngIf="passwordForm.get('confirmPassword')?.hasError('required') && passwordForm.get('confirmPassword')?.touched">
+                      Confirm password is required
+                    </div>
+                    <div class="error-message" *ngIf="passwordForm.get('confirmPassword')?.hasError('passwordMismatch') && passwordForm.get('confirmPassword')?.touched">
+                      Passwords do not match
+                    </div>
                   </div>
 
                   <div class="form-actions">
@@ -251,7 +245,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       display: flex;
       align-items: center;
       gap: 12px;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .section-title mat-icon {
@@ -283,13 +276,13 @@ import { NavbarComponent } from '../../shared/navbar.component';
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     }
 
-    .info-label {
-      color: #a0a0a0;
+    .info-item strong {
+      color: #ff6b35;
       font-size: 0.9rem;
-      font-weight: 500;
+      font-weight: 600;
     }
 
-    .info-value {
+    .info-item span {
       color: #ffffff;
       font-weight: 600;
       font-size: 0.95rem;
@@ -430,7 +423,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       font-size: 0.85rem;
       margin-top: 8px;
       font-weight: 500;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     }
 
     .form-actions {
@@ -450,17 +442,58 @@ import { NavbarComponent } from '../../shared/navbar.component';
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 8px 32px rgba(255, 107, 53, 0.3);
+      box-shadow: 0 2px 8px rgba(255, 107, 53, 0.2);
     }
 
     .btn-primary:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 40px rgba(255, 107, 53, 0.4);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
     }
 
     .btn-primary:disabled {
       opacity: 0.6;
       cursor: not-allowed;
+    }
+
+    .error-message {
+      color: #ff6b6b;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      font-weight: 500;
+      padding: 8px 12px;
+      background: rgba(255, 107, 107, 0.1);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      border-radius: 6px;
+      margin-left: 4px;
+      display: block;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .full-width {
+      width: 100%;
+    }
+
+    .full-width ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+      display: none !important;
+    }
+
+    .full-width ::ng-deep .mat-mdc-form-field-error {
+      display: none !important;
+    }
+
+    .full-width ::ng-deep .mat-mdc-form-field-error-wrapper {
+      display: none !important;
     }
 
     @media (max-width: 768px) {

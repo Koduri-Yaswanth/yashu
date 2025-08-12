@@ -19,6 +19,8 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.HashMap;
 
 @RestController
 @RequestMapping("/api/bookings")
@@ -38,23 +40,17 @@ public class BookingController {
     public ResponseEntity<BookingResponse> createBooking(@Valid @RequestBody BookingRequest request,
                                                        @RequestHeader("Authorization") String token) {
         try {
-            // Extract customer ID from JWT token
             String email = jwtUtil.extractEmail(token.replace("Bearer ", ""));
             String role = jwtUtil.extractRole(token.replace("Bearer ", ""));
             Long userId = jwtUtil.extractUserId(token.replace("Bearer ", ""));
             
-            // Check if this is a customer booking
             if (!"CUSTOMER".equals(role)) {
                 return ResponseEntity.badRequest()
                     .body(new BookingResponse(false, "Only customers can create bookings", null));
             }
             
-            // Try to find customer by email first, then by unique ID
             Customer customer = authService.getCustomerByEmail(email);
             if (customer == null) {
-                // Try to find by unique ID if email lookup fails
-                // For now, we'll use the email as unique ID since the JWT contains email
-                // In a real scenario, we'd need to extract unique ID from JWT or modify the token structure
                 customer = authService.getCustomerByEmail(email);
             }
             
@@ -63,15 +59,13 @@ public class BookingController {
                     .body(new BookingResponse(false, "Customer not found", null));
             }
 
-            // Calculate service cost
             double serviceCost = CostCalculator.calculateServiceCost(
                 request.getParcelWeightInGram(),
                 request.getParcelDeliveryType(),
                 request.getParcelPackingPreference(),
-                false // isOfficerBooking = false for customer bookings
+                false
             );
 
-            // Create booking
             Booking booking = new Booking();
             booking.setCustomer(customer);
             booking.setReceiverName(request.getReceiverName());
@@ -85,10 +79,9 @@ public class BookingController {
             booking.setParcelDropoffTime(request.getParcelDropoffTime());
             booking.setParcelServiceCost(BigDecimal.valueOf(serviceCost));
             booking.setParcelPaymentTime(LocalDateTime.now());
-            booking.setParcelStatus(ParcelStatus.NEW);
+            booking.setParcelStatus(ParcelStatus.BOOKED);
             
-            // Note: bookingId is auto-generated in the Booking constructor
-            // No need to set it manually
+
 
             System.out.println("Booking object created, saving...");
             Booking savedBooking = bookingService.createBooking(booking);
@@ -115,39 +108,50 @@ public class BookingController {
     public ResponseEntity<BookingResponse> createOfficerBooking(@Valid @RequestBody BookingRequest request,
                                                               @RequestHeader("Authorization") String token) {
         try {
-            // Extract officer ID from JWT token
-            String email = jwtUtil.extractEmail(token.replace("Bearer ", ""));
+            System.out.println("=== Officer Booking Request Debug ===");
+            
+            String uniqueId = jwtUtil.extractEmail(token.replace("Bearer ", ""));
             String role = jwtUtil.extractRole(token.replace("Bearer ", ""));
             Long userId = jwtUtil.extractUserId(token.replace("Bearer ", ""));
             
-            // Check if this is an officer booking
+            System.out.println("Extracted uniqueId from token: " + uniqueId);
+            System.out.println("Extracted role from token: " + role);
+            System.out.println("Extracted user ID from token: " + userId);
+            
             if (!"OFFICER".equals(role)) {
+                System.out.println("Access denied - token contains role: " + role + ", expected: OFFICER");
                 return ResponseEntity.badRequest()
                     .body(new BookingResponse(false, "Only officers can create officer bookings", null));
             }
             
-            // Try to find officer by email first, then by unique ID
-            Customer officer = authService.getCustomerByEmail(email);
+            System.out.println("Role validation passed - proceeding with officer lookup");
+            
+            Customer officer = authService.getCustomerByUniqueId(uniqueId);
+            System.out.println("Officer lookup by uniqueId '" + uniqueId + "': " + (officer != null ? "FOUND" : "NOT FOUND"));
+            
             if (officer == null) {
-                officer = authService.getCustomerByEmail(email);
+                System.out.println("Trying to find officer by email as fallback...");
+                officer = authService.getCustomerByEmail(uniqueId);
+                System.out.println("Officer lookup by email '" + uniqueId + "': " + (officer != null ? "FOUND" : "NOT FOUND"));
             }
             
             if (officer == null) {
+                System.out.println("Officer not found for uniqueId: " + uniqueId);
                 return ResponseEntity.badRequest()
                     .body(new BookingResponse(false, "Officer not found", null));
             }
+            
+            System.out.println("Found officer: " + officer.getCustomerName() + " (ID: " + officer.getId() + ", Email: " + officer.getEmail() + ", Role: " + officer.getRole() + ")");
 
-            // Calculate service cost with admin fee
             double serviceCost = CostCalculator.calculateServiceCost(
                 request.getParcelWeightInGram(),
                 request.getParcelDeliveryType(),
                 request.getParcelPackingPreference(),
-                true // isOfficerBooking = true for officer bookings (includes admin fee)
+                true
             );
 
-            // Create booking
             Booking booking = new Booking();
-            booking.setCustomer(officer); // Officer is the customer for this booking
+            booking.setCustomer(officer);
             booking.setReceiverName(request.getReceiverName());
             booking.setReceiverAddress(request.getReceiverAddress());
             booking.setReceiverMobile(request.getReceiverMobile());
@@ -160,11 +164,9 @@ public class BookingController {
             booking.setParcelServiceCost(BigDecimal.valueOf(serviceCost));
             booking.setParcelStatus(ParcelStatus.BOOKED);
             
-            // Generate unique booking ID
             String bookingId = "BK" + System.currentTimeMillis();
             booking.setBookingId(bookingId);
             
-            // Save booking
             Booking savedBooking = bookingService.createBooking(booking);
             
             if (savedBooking != null) {
@@ -213,5 +215,99 @@ public class BookingController {
         }
     }
 
+    @GetMapping("/status-distribution")
+    public ResponseEntity<String> getStatusDistribution() {
+        try {
+            System.out.println("=== Checking Booking Status Distribution ===");
+            
+            List<Booking> allBookings = bookingService.getAllBookings();
+            Map<String, Integer> statusCount = new HashMap<>();
+            
+            for (Booking booking : allBookings) {
+                String status = booking.getParcelStatus().toString();
+                statusCount.put(status, statusCount.getOrDefault(status, 0) + 1);
+            }
+            
+            StringBuilder result = new StringBuilder();
+            result.append("=== Booking Status Distribution ===\n");
+            result.append("Total Bookings: ").append(allBookings.size()).append("\n\n");
+            
+            for (Map.Entry<String, Integer> entry : statusCount.entrySet()) {
+                result.append(entry.getKey()).append(": ").append(entry.getValue()).append(" bookings\n");
+            }
+            
+            System.out.println(result.toString());
+            return ResponseEntity.ok(result.toString());
+            
+        } catch (Exception e) {
+            String errorMsg = "Failed to get status distribution: " + e.getMessage();
+            System.out.println(errorMsg);
+            e.printStackTrace();
+            return ResponseEntity.status(500).body(errorMsg);
+        }
+    }
+
+    @PostMapping("/migrate-statuses")
+    public ResponseEntity<String> migrateBookingStatuses() {
+        try {
+            System.out.println("=== Starting Booking Status Migration ===");
+            
+            List<Booking> allBookings = bookingService.getAllBookings();
+            int updatedCount = 0;
+            
+            for (Booking booking : allBookings) {
+                if ("NEW".equals(booking.getParcelStatus().toString())) {
+                    System.out.println("Updating booking " + booking.getBookingId() + " from NEW to BOOKED");
+                    booking.setParcelStatus(ParcelStatus.BOOKED);
+                    bookingService.updateBooking(booking);
+                    updatedCount++;
+                }
+            }
+            
+            String result = "Migration completed successfully. Updated " + updatedCount + " bookings from NEW to BOOKED status.";
+            System.out.println(result);
+            
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            String errorMsg = "Migration failed: " + e.getMessage();
+            System.out.println(errorMsg);
+            e.printStackTrace();
+            return ResponseEntity.status(500).body(errorMsg);
+        }
+    }
+    
+    @GetMapping("/debug/officers")
+    public ResponseEntity<Map<String, Object>> debugOfficers() {
+        try {
+            System.out.println("=== Debug Officers Request ===");
+            Map<String, Object> response = new HashMap<>();
+            
+            List<Customer> officers = authService.getAllOfficers();
+            System.out.println("Found " + officers.size() + " officers in database");
+            
+            List<Map<String, Object>> officerDetails = new ArrayList<>();
+            for (Customer officer : officers) {
+                Map<String, Object> details = new HashMap<>();
+                details.put("id", officer.getId());
+                details.put("name", officer.getCustomerName());
+                details.put("email", officer.getEmail());
+                details.put("uniqueId", officer.getUniqueId());
+                details.put("role", officer.getRole());
+                officerDetails.add(details);
+                System.out.println("Officer: " + officer.getCustomerName() + " (ID: " + officer.getId() + ", Email: " + officer.getEmail() + ", UniqueID: " + officer.getUniqueId() + ")");
+            }
+            
+            response.put("message", "Officer debug info retrieved successfully");
+            response.put("officerCount", officers.size());
+            response.put("officers", officerDetails);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            System.out.println("Error in debug officers: " + e.getMessage());
+            e.printStackTrace();
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "Failed to retrieve officer debug info: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
 
 } 

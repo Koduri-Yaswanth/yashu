@@ -55,20 +55,20 @@ import { NavbarComponent } from '../../shared/navbar.component';
                 
                 <div class="form-field-container">
                   <label class="field-label">Booking ID</label>
-                  <mat-form-field appearance="outline" class="form-field">
+                  <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('bookingId')">
                     <input matInput formControlName="bookingId" 
-                           (blur)="loadBookingInfo()">
-                    <mat-error *ngIf="statusForm.get('bookingId')?.hasError('required')">
-                      Booking ID is required
-                    </mat-error>
+                           (blur)="onFieldBlur('bookingId'); loadBookingInfo()">
                   </mat-form-field>
+                  <div class="error-message" *ngIf="hasFieldError('bookingId')">
+                    {{ getFieldErrorMessage('bookingId') }}
+                  </div>
                 </div>
 
                 <div class="form-field-container">
-                  <label class="field-label">New Status</label>
-                  <mat-form-field appearance="outline" class="form-field">
-                    <mat-select formControlName="status">
-                      <mat-option value="NEW">New</mat-option>
+                  <label class="field-label">Update Status</label>
+                  <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('status')">
+                    <mat-select formControlName="status" (blur)="onFieldBlur('status')">
+                      <mat-option value="BOOKED">Booked</mat-option>
                       <mat-option value="SCHEDULED">Scheduled</mat-option>
                       <mat-option value="PICKED_UP">Picked Up</mat-option>
                       <mat-option value="ASSIGNED">Assigned</mat-option>
@@ -77,10 +77,10 @@ import { NavbarComponent } from '../../shared/navbar.component';
                       <mat-option value="DELIVERED">Delivered</mat-option>
                       <mat-option value="CANCELLED">Cancelled</mat-option>
                     </mat-select>
-                    <mat-error *ngIf="statusForm.get('status')?.hasError('required')">
-                      Status is required
-                    </mat-error>
                   </mat-form-field>
+                  <div class="error-message" *ngIf="hasFieldError('status')">
+                    {{ getFieldErrorMessage('status') }}
+                  </div>
                 </div>
               </div>
 
@@ -114,8 +114,8 @@ import { NavbarComponent } from '../../shared/navbar.component';
                 </div>
                 <div class="info-item">
                   <span class="info-label">Current Status:</span>
-                  <span class="status-badge" [class]="'status-' + bookingData.parcelStatus.toLowerCase()">
-                    {{ bookingData.parcelStatus }}
+                  <span class="status-badge" [class]="'status-' + (bookingData.parcelStatus?.toLowerCase() || 'unknown')">
+                    {{ bookingData.parcelStatus || 'Unknown' }}
                   </span>
                 </div>
                 <div class="info-item">
@@ -229,7 +229,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       display: flex;
       align-items: center;
       gap: 12px;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .section-title mat-icon {
@@ -299,7 +298,15 @@ import { NavbarComponent } from '../../shared/navbar.component';
     }
 
     .form-field ::ng-deep .mat-mdc-form-field-subscript-wrapper {
-      display: none;
+      display: none !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-error {
+      display: none !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-error-wrapper {
+      display: none !important;
     }
 
     /* Additional form field enhancements */
@@ -329,7 +336,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       font-size: 0.85rem;
       margin-top: 8px;
       font-weight: 500;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     }
 
     .form-actions {
@@ -350,12 +356,12 @@ import { NavbarComponent } from '../../shared/navbar.component';
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 8px 32px rgba(255, 107, 53, 0.3);
+      box-shadow: 0 2px 8px rgba(255, 107, 53, 0.2);
     }
 
     .btn-primary:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 40px rgba(255, 107, 53, 0.4);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
     }
 
     .btn-primary:disabled {
@@ -420,10 +426,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     }
 
-    .status-new {
-      background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
-      color: #fff;
-    }
+
     
     .status-scheduled {
       background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
@@ -458,6 +461,43 @@ import { NavbarComponent } from '../../shared/navbar.component';
     .status-cancelled {
       background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
       color: #fff;
+    }
+
+    .error-message {
+      color: #ff6b6b;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      font-weight: 500;
+      padding: 8px 12px;
+      background: rgba(255, 107, 107, 0.1);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      border-radius: 6px;
+      margin-left: 4px;
+      display: block;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+      display: none !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-error {
+      display: none !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-error-wrapper {
+      display: none !important;
     }
 
     @media (max-width: 768px) {
@@ -510,6 +550,11 @@ export class DeliveryStatusComponent {
       bookingId: ['', Validators.required],
       status: ['', Validators.required]
     });
+
+    // Add real-time validation
+    this.statusForm.valueChanges.subscribe(() => {
+      this.triggerValidation();
+    });
   }
 
   loadBookingInfo() {
@@ -533,23 +578,149 @@ export class DeliveryStatusComponent {
   updateStatus() {
     if (this.statusForm.valid) {
       this.isLoading = true;
-      const { bookingId, status } = this.statusForm.value;
+      const statusData = this.statusForm.value;
 
-      console.log('Updating status for booking:', bookingId, 'to:', status);
+      console.log('Updating status:', statusData);
+      console.log('Current form state:', this.statusForm.value);
+      console.log('Form valid:', this.statusForm.valid);
+      
+      // Validate that we have a valid status
+      if (!statusData.status || statusData.status === '') {
+        this.isLoading = false;
+        this.snackBar.open('Please select a valid status', 'Close', { duration: 3000 });
+        return;
+      }
 
-      this.deliveryStatusService.updateDeliveryStatus(bookingId, status).subscribe({
-        next: (updatedBooking: Booking) => {
+      this.deliveryStatusService.updateDeliveryStatus(statusData.bookingId, statusData.status).subscribe({
+        next: (response: any) => {
           this.isLoading = false;
-          this.bookingData = updatedBooking;
-          this.snackBar.open('Status updated successfully', 'Close', { duration: 3000 });
-          console.log('Status updated successfully:', updatedBooking);
+          console.log('Status update response:', response);
+          
+          // Backend returns the updated Booking object directly
+          if (response && response.parcelStatus) {
+            this.bookingData = response;
+            
+            // Show success message with the new status
+            const newStatus = response.parcelStatus;
+            this.snackBar.open(`Status updated successfully to: ${newStatus}!`, 'Close', { duration: 3000 });
+            
+            // Refresh the form to show the new status
+            this.statusForm.patchValue({
+              status: response.parcelStatus
+            });
+            
+            // Also refresh the booking info display
+            this.loadBookingInfo();
+          } else {
+            this.snackBar.open('Failed to update status - invalid response', 'Close', { duration: 3000 });
+          }
         },
         error: (error: any) => {
           this.isLoading = false;
           console.error('Error updating status:', error);
-          this.snackBar.open('Failed to update status. Please try again.', 'Close', { duration: 3000 });
+          
+          let errorMessage = 'Failed to update status. Please try again.';
+          
+          // Handle different types of errors
+          if (error.status === 404) {
+            errorMessage = 'Booking not found. Please check the booking ID.';
+          } else if (error.status === 400) {
+            errorMessage = 'Invalid status value. Please select a valid status.';
+          } else if (error.error && error.error.message) {
+            errorMessage = error.error.message;
+          } else if (error.message) {
+            errorMessage = error.message;
+          }
+          
+          this.snackBar.open(errorMessage, 'Close', { duration: 5000 });
         }
       });
+    } else {
+      this.markFormGroupTouched(this.statusForm);
+    }
+  }
+
+  private handleBackendValidationErrors(errors: any) {
+    // Clear any existing errors first
+    Object.keys(this.statusForm.controls).forEach(key => {
+      const control = this.statusForm.get(key);
+      if (control) {
+        control.setErrors(null);
+      }
+    });
+
+    // Set backend validation errors on form controls
+    Object.keys(errors).forEach(fieldName => {
+      const control = this.statusForm.get(fieldName);
+      if (control) {
+        control.setErrors({ [fieldName]: errors[fieldName] });
+        control.markAsTouched();
+      }
+    });
+
+    // Show general error message
+    this.snackBar.open('Please correct the validation errors below', 'Close', { duration: 5000 });
+  }
+
+  private markFormGroupTouched(formGroup: FormGroup) {
+    Object.keys(formGroup.controls).forEach(key => {
+      const control = formGroup.get(key);
+      if (control) {
+        control.markAsTouched();
+      }
+    });
+  }
+
+  private triggerValidation() {
+    Object.keys(this.statusForm.controls).forEach(key => {
+      const control = this.statusForm.get(key);
+      if (control) {
+        control.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+      }
+    });
+  }
+
+  hasFieldError(fieldName: string): boolean {
+    const field = this.statusForm.get(fieldName);
+    if (!field) return false;
+    
+    // Show errors when field is invalid AND (touched OR form is submitted)
+    return field.invalid && (field.touched || field.dirty);
+  }
+
+  getFieldErrorMessage(fieldName: string): string {
+    const field = this.statusForm.get(fieldName);
+    if (!field || !field.errors) return '';
+    
+    // Check for all possible error types
+    if (field.errors['required']) {
+      return `${this.getFieldDisplayName(fieldName)} is required`;
+    }
+    
+    // Check for any other custom errors (including backend validation errors)
+    const errorKeys = Object.keys(field.errors);
+    for (const errorKey of errorKeys) {
+      if (field.errors[errorKey] && typeof field.errors[errorKey] === 'string') {
+        return field.errors[errorKey];
+      }
+    }
+    
+    return `${this.getFieldDisplayName(fieldName)} is invalid`;
+  }
+
+  private getFieldDisplayName(fieldName: string): string {
+    const displayNames: { [key: string]: string } = {
+      bookingId: 'Booking ID',
+      status: 'Status'
+    };
+    return displayNames[fieldName] || fieldName;
+  }
+
+  onFieldBlur(fieldName: string) {
+    const field = this.statusForm.get(fieldName);
+    if (field) {
+      field.markAsTouched();
+      field.updateValueAndValidity({ onlySelf: false, emitEvent: false });
     }
   }
 }

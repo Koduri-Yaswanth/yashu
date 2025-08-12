@@ -192,7 +192,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       display: flex;
       align-items: center;
       gap: 12px;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .section-title mat-icon {
@@ -292,7 +291,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       font-size: 0.85rem;
       margin-top: 8px;
       font-weight: 500;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     }
 
     .cancel-actions {
@@ -300,6 +298,13 @@ import { NavbarComponent } from '../../shared/navbar.component';
       gap: 16px;
       justify-content: center;
       margin-top: 32px;
+    }
+
+    .cancel-actions h3 {
+      color: #ffffff;
+      margin-bottom: 16px;
+      font-size: 1.2rem;
+      font-weight: 600;
     }
 
     .btn-primary {
@@ -436,8 +441,36 @@ export class CancelBookingComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
-    // No specific initialization needed for cancel form
+  ngOnInit(): void {
+    this.initializeForm();
+    this.addRealTimeValidation();
+    this.loadCancelData();
+  }
+
+  private initializeForm(): void {
+    this.cancelForm = this.fb.group({
+      bookingId: ['', [Validators.required, Validators.pattern(/^[A-Z]{2}\d{9}$/)]],
+      cancellationReason: ['', [Validators.required, Validators.minLength(10)]]
+    });
+  }
+
+  private addRealTimeValidation(): void {
+    this.cancelForm.valueChanges.subscribe(() => {
+      this.clearErrors();
+    });
+  }
+
+  private loadCancelData(): void {
+    this.isLoading = false;
+  }
+
+  private clearErrors(): void {
+    Object.keys(this.cancelForm.controls).forEach(key => {
+      const control = this.cancelForm.get(key);
+      if (control) {
+        control.setErrors(null);
+      }
+    });
   }
 
   performCancellation() {
@@ -446,7 +479,6 @@ export class CancelBookingComponent implements OnInit {
       
       console.log('Attempting to cancel booking:', bookingId);
       
-      // Check for officer token
       const officerToken = localStorage.getItem('officer_token');
       if (!officerToken) {
         console.error('No officer token found');
@@ -456,10 +488,9 @@ export class CancelBookingComponent implements OnInit {
 
       console.log('Officer token found, proceeding with cancellation');
 
-      // Confirm cancellation
-      if (confirm('Are you sure you want to cancel this booking? This action cannot be undone.')) {
+              if (confirm('Are you sure you want to cancel this booking? This action cannot be undone.')) {
         this.isLoading = true;
-        this.cancelResult = null; // Clear previous results
+        this.cancelResult = null;
         
         this.cancelBookingService.cancelOfficerBooking(bookingId).subscribe({
           next: (response) => {
@@ -503,8 +534,49 @@ export class CancelBookingComponent implements OnInit {
       return this.cancelForm.get('bookingId')?.value || '';
     }
     
-    // Extract booking ID from message using regex
     const match = this.cancelResult.message.match(/BK\d+/);
     return match ? match[0] : this.cancelForm.get('bookingId')?.value || '';
+  }
+
+  hasFieldError(fieldName: string): boolean {
+    const field = this.cancelForm.get(fieldName);
+    if (!field) return false;
+    
+    return field.invalid && (field.touched || field.dirty);
+  }
+
+  getFieldErrorMessage(fieldName: string): string {
+    const field = this.cancelForm.get(fieldName);
+    if (!field || !field.errors) return '';
+    
+    if (field.errors['required']) {
+      return `${this.getFieldDisplayName(fieldName)} is required`;
+    }
+    if (field.errors['minlength']) {
+      const minLength = field.errors['minlength'].requiredLength;
+      return `${this.getFieldDisplayName(fieldName)} must be at least ${minLength} characters`;
+    }
+    if (field.errors['pattern']) {
+      if (fieldName === 'bookingId') {
+        return 'Please enter a valid booking ID (e.g., BK123456789)';
+      }
+    }
+    
+    const errorKeys = Object.keys(field.errors);
+    for (const errorKey of errorKeys) {
+      if (field.errors[errorKey] && typeof field.errors[errorKey] === 'string') {
+        return field.errors[errorKey];
+      }
+    }
+    
+    return `${this.getFieldDisplayName(fieldName)} is invalid`;
+  }
+
+  private getFieldDisplayName(fieldName: string): string {
+    const displayNames: { [key: string]: string } = {
+      bookingId: 'Booking ID',
+      cancellationReason: 'Cancellation reason'
+    };
+    return displayNames[fieldName] || fieldName;
   }
 }

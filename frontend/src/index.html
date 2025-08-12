@@ -6,10 +6,277 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    /* Immediate styling to prevent black text flash - highest priority */
+    *[class*="customer"] input,
+    *[class*="customer"] textarea,
+    *[class*="customer"] .mat-mdc-input-element,
+    *[class*="customer"] .mat-mdc-select-value,
+    *[class*="customer"] .mat-mdc-select {
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+      font-weight: 400 !important;
+      transition: none !important;
+    }
+
+    *[class*="officer"] input,
+    *[class*="officer"] textarea,
+    *[class*="officer"] .mat-mdc-input-element,
+    *[class*="officer"] .mat-mdc-select-value,
+    *[class*="officer"] .mat-mdc-select {
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+      font-weight: 400 !important;
+      transition: none !important;
+    }
+
+    /* Immediate styling for displayed text colors */
+    *[class*="customer"] .info-item strong,
+    *[class*="customer"] .detail-item strong,
+    *[class*="customer"] .summary-item strong,
+    *[class*="customer"] .info-grid strong,
+    *[class*="customer"] .detail-grid strong,
+    *[class*="customer"] .summary-grid strong {
+      color: #00bcd4 !important;
+      font-weight: 600 !important;
+    }
+
+    *[class*="customer"] .info-item span,
+    *[class*="customer"] .detail-item span,
+    *[class*="customer"] .summary-item span,
+    *[class*="customer"] .info-grid span,
+      *[class*="customer"] .detail-grid span,
+  *[class*="customer"] .summary-grid span {
+    color: #ffffff !important;
+    font-weight: 400 !important;
+  }
+
+    *[class*="officer"] .info-item strong,
+    *[class*="officer"] .detail-item strong,
+    *[class*="officer"] .summary-item strong,
+    *[class*="officer"] .info-grid strong,
+    *[class*="officer"] .detail-grid strong,
+    *[class*="officer"] .summary-grid strong {
+      color: #ff6b35 !important;
+      font-weight: 600 !important;
+    }
+
+    *[class*="officer"] .info-item span,
+    *[class*="officer"] .detail-item span,
+    *[class*="officer"] .summary-item span,
+    *[class*="officer"] .info-grid span,
+    *[class*="officer"] .detail-grid span,
+    *[class*="officer"] .summary-grid span {
+      color: #ffffff !important;
+      font-weight: 400 !important;
+    }
+
+    /* Immediate styling for download buttons */
+    *[class*="customer"] .download-btn,
+    *[class*="customer"] .mat-mdc-raised-button.download-btn,
+    *[class*="customer"] .mat-mdc-stroked-button {
+      background: transparent !important;
+      color: #00bcd4 !important;
+      -webkit-text-fill-color: #00bcd4 !important;
+      border: 2px solid #00bcd4 !important;
+      border-radius: 12px !important;
+      padding: 16px 32px !important;
+      font-size: 1.1rem !important;
+      font-weight: 600 !important;
+      transition: all 0.3s ease !important;
+      text-transform: none !important;
+      letter-spacing: normal !important;
+      /* Force override any remaining Material Design styles */
+      --mdc-filled-button-container-color: transparent !important;
+      --mdc-filled-button-label-text-color: #00bcd4 !important;
+      --mdc-filled-button-container-elevation: 0 !important;
+      --mdc-filled-button-container-shadow-color: transparent !important;
+      --mdc-filled-button-container-shape: 12px !important;
+      --mdc-outlined-button-container-color: transparent !important;
+      --mdc-outlined-button-label-text-color: #00bcd4 !important;
+      --mdc-outlined-button-outline-color: #00bcd4 !important;
+      --mdc-outlined-button-container-shape: 12px !important;
+    }
+
+    /* Override internal Material Design button elements */
+    *[class*="customer"] .download-btn .mdc-button__label,
+    *[class*="customer"] .mat-mdc-raised-button.download-btn .mdc-button__label,
+    *[class*="customer"] .mat-mdc-stroked-button .mdc-button__label {
+      color: #00bcd4 !important;
+      -webkit-text-fill-color: #00bcd4 !important;
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+
+    *[class*="customer"] .download-btn .mdc-button,
+    *[class*="customer"] .mat-mdc-raised-button.download-btn .mdc-button,
+    *[class*="customer"] .mat-mdc-stroked-button .mdc-button {
+      background: transparent !important;
+      border: 2px solid #00bcd4 !important;
+      border-radius: 12px !important;
+    }
+
+    *[class*="customer"] .download-btn .mdc-button__ripple,
+    *[class*="customer"] .mat-mdc-raised-button.download-btn .mdc-button__ripple,
+    *[class*="customer"] .mat-mdc-stroked-button .mdc-button__ripple {
+      background: rgba(0, 188, 212, 0.1) !important;
+    }
+
+    *[class*="customer"] .download-btn .mdc-elevation-overlay,
+    *[class*="customer"] .mat-mdc-raised-button.download-btn .mdc-elevation-overlay,
+    *[class*="customer"] .mat-mdc-stroked-button .mdc-elevation-overlay {
+      background: transparent !important;
+    }
+
+    *[class*="customer"] .download-btn .mat-mdc-button-touch-target,
+    *[class*="customer"] .mat-mdc-raised-button.download-btn .mat-mdc-button-touch-target,
+    *[class*="customer"] .mat-mdc-stroked-button .mat-mdc-button-touch-target {
+      background: transparent !important;
+    }
+
+    *[class*="customer"] .download-btn .mat-mdc-button-persistent-ripple,
+    *[class*="customer"] .mat-mdc-raised-button.download-btn .mat-mdc-button-persistent-ripple,
+    *[class*="customer"] .mat-mdc-stroked-button .mat-mdc-button-persistent-ripple {
+      background: rgba(0, 188, 212, 0.1) !important;
+    }
+
+    /* Target by ID for maximum specificity inline */
+    #download-invoice-btn {
+      background: transparent !important;
+      color: #00bcd4 !important;
+      -webkit-text-fill-color: #00bcd4 !important;
+      border: 2px solid #00bcd4 !important;
+      border-radius: 12px !important;
+      padding: 16px 32px !important;
+      font-size: 1.1rem !important;
+      font-weight: 600 !important;
+      box-shadow: 0 8px 32px rgba(0, 188, 212, 0.2) !important;
+      transition: all 0.3s ease !important;
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+
+    #download-invoice-btn:hover:not(:disabled) {
+      background: rgba(0, 188, 212, 0.1) !important;
+      transform: translateY(-2px) !important;
+      box-shadow: 0 12px 40px rgba(0, 188, 212, 0.3) !important;
+    }
+
+    #download-invoice-btn:disabled {
+      opacity: 0.6 !important;
+      cursor: not-allowed !important;
+    }
+
+             /* Left navigation layout styles */
+         *[class*="customer"] .dashboard-container,
+         *[class*="customer"] .booking-container,
+         *[class*="customer"] .tracking-container,
+         *[class*="customer"] .bookings-container,
+         *[class*="customer"] .payment-container,
+         *[class*="customer"] .success-container,
+         *[class*="customer"] .cancel-container,
+         *[class*="customer"] .feedback-container,
+         *[class*="customer"] .invoice-container,
+         *[class*="customer"] .profile-container,
+         *[class*="customer"] .contact-container,
+         *[class*="officer"] .dashboard-container,
+         *[class*="officer"] .booking-container,
+         *[class*="officer"] .tracking-container,
+         *[class*="officer"] .bookings-container,
+         *[class*="officer"] .payment-container,
+         *[class*="officer"] .success-container,
+         *[class*="officer"] .cancel-container,
+         *[class*="officer"] .feedback-container,
+         *[class*="officer"] .profile-container,
+         *[class*="officer"] .pickup-container,
+         *[class*="officer"] .delivery-container {
+           margin-left: 280px !important;
+           transition: margin-left 0.3s ease !important;
+         }
+         
+         /* Collapsed sidebar state */
+         *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .dashboard-container,
+         *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .booking-container,
+         *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .tracking-container,
+         *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .bookings-container,
+         *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .payment-container,
+         *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .success-container,
+         *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .cancel-container,
+         *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .feedback-container,
+         *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .invoice-container,
+         *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .profile-container,
+         *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .contact-container,
+         *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .dashboard-container,
+         *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .booking-container,
+         *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .tracking-container,
+         *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .bookings-container,
+         *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .payment-container,
+         *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .cancel-container,
+         *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .feedback-container,
+         *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .profile-container,
+         *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .pickup-container,
+         *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .delivery-container {
+           margin-left: 64px !important;
+         }
+
+             /* Responsive adjustments for mobile */
+         @media (max-width: 768px) {
+           *[class*="customer"] .dashboard-container,
+           *[class*="customer"] .booking-container,
+           *[class*="customer"] .tracking-container,
+           *[class*="customer"] .bookings-container,
+           *[class*="customer"] .payment-container,
+           *[class*="customer"] .success-container,
+           *[class*="customer"] .cancel-container,
+           *[class*="customer"] .feedback-container,
+           *[class*="customer"] .invoice-container,
+           *[class*="customer"] .profile-container,
+           *[class*="customer"] .contact-container,
+           *[class*="officer"] .dashboard-container,
+           *[class*="officer"] .booking-container,
+           *[class*="officer"] .tracking-container,
+           *[class*="officer"] .bookings-container,
+           *[class*="officer"] .payment-container,
+           *[class*="officer"] .success-container,
+           *[class*="officer"] .cancel-container,
+           *[class*="officer"] .feedback-container,
+           *[class*="officer"] .profile-container,
+           *[class*="officer"] .pickup-container,
+           *[class*="officer"] .delivery-container {
+             margin-left: 0 !important;
+           }
+           
+           /* Override collapsed sidebar styles on mobile */
+           *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .dashboard-container,
+           *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .booking-container,
+           *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .tracking-container,
+           *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .bookings-container,
+           *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .payment-container,
+           *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .success-container,
+           *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .cancel-container,
+           *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .feedback-container,
+           *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .invoice-container,
+           *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .profile-container,
+           *[class*="customer"] .left-nav-sidebar.sidebar-closed ~ .contact-container,
+           *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .dashboard-container,
+           *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .booking-container,
+           *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .tracking-container,
+           *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .bookings-container,
+           *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .payment-container,
+           *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .success-container,
+           *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .cancel-container,
+           *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .feedback-container,
+           *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .profile-container,
+           *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .pickup-container,
+           *[class*="officer"] .left-nav-sidebar.sidebar-closed ~ .delivery-container {
+             margin-left: 0 !important;
+           }
+         }
+  </style>
 </head>
-<body class="mat-typography">
+<body>
   <app-root></app-root>
 </body>
 </html> 

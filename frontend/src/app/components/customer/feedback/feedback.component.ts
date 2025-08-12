@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -41,45 +41,40 @@ import { NavbarComponent } from '../../shared/navbar.component';
           <form [formGroup]="feedbackForm" (ngSubmit)="submitFeedback()">
             <div class="form-field-container">
               <label class="field-label">Booking ID</label>
-              <mat-form-field appearance="outline" class="full-width">
-                <input matInput formControlName="bookingId">
-                <mat-error *ngIf="feedbackForm.get('bookingId')?.hasError('required')">
-                  Booking ID is required
-                </mat-error>
+              <mat-form-field appearance="outline" class="full-width" [class.mat-form-field-invalid]="hasFieldError('bookingId')">
+                <input matInput formControlName="bookingId" placeholder="Enter booking ID" (blur)="onFieldBlur('bookingId')">
               </mat-form-field>
+              <div class="error-message" *ngIf="hasFieldError('bookingId')">
+                {{ getFieldErrorMessage('bookingId') }}
+              </div>
             </div>
 
             <div class="form-field-container">
               <label class="field-label">Feedback Description</label>
-              <mat-form-field appearance="outline" class="full-width">
+              <mat-form-field appearance="outline" class="full-width" [class.mat-form-field-invalid]="hasFieldError('description')">
                 <textarea matInput formControlName="description" 
-                          rows="4"></textarea>
-                <mat-error *ngIf="feedbackForm.get('description')?.hasError('required')">
-                  Feedback description is required
-                </mat-error>
-                <mat-error *ngIf="feedbackForm.get('description')?.hasError('minlength')">
-                  Feedback description must be at least 10 characters
-                </mat-error>
-                <mat-error *ngIf="feedbackForm.get('description')?.hasError('maxlength')">
-                  Feedback description cannot exceed 500 characters
-                </mat-error>
+                          rows="4" placeholder="Enter your feedback description" (blur)="onFieldBlur('description')"></textarea>
+                <mat-hint align="end">{{ feedbackForm.get('description')?.value?.length || 0 }}/10 characters</mat-hint>
               </mat-form-field>
+              <div class="error-message" *ngIf="hasFieldError('description')">
+                {{ getFieldErrorMessage('description') }}
+              </div>
             </div>
 
             <div class="form-field-container">
               <label class="field-label">Rating</label>
-              <mat-form-field appearance="outline" class="full-width">
-                <mat-select formControlName="rating">
+              <mat-form-field appearance="outline" class="full-width" [class.mat-form-field-invalid]="hasFieldError('rating')">
+                <mat-select formControlName="rating" (blur)="onFieldBlur('rating')">
                   <mat-option value="1">1 Star</mat-option>
                   <mat-option value="2">2 Stars</mat-option>
                   <mat-option value="3">3 Stars</mat-option>
                   <mat-option value="4">4 Stars</mat-option>
                   <mat-option value="5">5 Stars</mat-option>
                 </mat-select>
-                <mat-error *ngIf="feedbackForm.get('rating')?.hasError('required')">
-                  Rating is required
-                </mat-error>
               </mat-form-field>
+              <div class="error-message" *ngIf="hasFieldError('rating')">
+                {{ getFieldErrorMessage('rating') }}
+              </div>
             </div>
 
             <div class="form-actions">
@@ -178,6 +173,43 @@ import { NavbarComponent } from '../../shared/navbar.component';
       display: none !important;
     }
 
+    .error-message {
+      color: #ff6b6b;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      font-weight: 500;
+      padding: 8px 12px;
+      background: rgba(255, 107, 107, 0.1);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      border-radius: 6px;
+      margin-left: 4px;
+      display: block;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .full-width ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+      display: none !important;
+    }
+
+    .full-width ::ng-deep .mat-mdc-form-field-error {
+      display: none !important;
+    }
+
+    .full-width ::ng-deep .mat-mdc-form-field-error-wrapper {
+      display: none !important;
+    }
+
     .full-width ::ng-deep .mat-mdc-text-field-wrapper {
       background: rgba(255, 255, 255, 0.15);
       border: 2px solid rgba(255, 255, 255, 0.3);
@@ -208,10 +240,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       opacity: 1;
       font-style: italic;
       font-weight: 500;
-    }
-
-    .full-width ::ng-deep .mat-mdc-form-field-subscript-wrapper {
-      display: none;
     }
 
     /* Enhanced select field styling */
@@ -271,12 +299,10 @@ import { NavbarComponent } from '../../shared/navbar.component';
       color: #00bcd4;
     }
 
-    .full-width ::ng-deep .mat-mdc-form-field-error {
-      color: #ff6b6b;
-      font-size: 0.85rem;
-      margin-top: 8px;
-      font-weight: 500;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    .full-width ::ng-deep .mat-mdc-form-field.mat-form-field-invalid .mat-mdc-form-field-subscript-wrapper {
+      display: block !important;
+      height: auto !important;
+      overflow: visible !important;
     }
 
     .form-actions {
@@ -296,12 +322,12 @@ import { NavbarComponent } from '../../shared/navbar.component';
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 8px 32px rgba(0, 188, 212, 0.3);
+      box-shadow: 0 2px 8px rgba(0, 188, 212, 0.2);
     }
 
     .form-actions button:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 40px rgba(0, 188, 212, 0.4);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
     }
 
     .form-actions button:disabled {
@@ -334,7 +360,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
     }
   `]
 })
-export class FeedbackComponent {
+export class FeedbackComponent implements OnInit {
   feedbackForm: FormGroup;
   isLoading = false;
 
@@ -348,6 +374,77 @@ export class FeedbackComponent {
       description: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(500)]],
       rating: ['', Validators.required]
     });
+
+    this.feedbackForm.valueChanges.subscribe(() => {
+      this.triggerValidation();
+    });
+  }
+
+  ngOnInit() {
+  }
+
+  private triggerValidation() {
+    Object.keys(this.feedbackForm.controls).forEach(key => {
+      const control = this.feedbackForm.get(key);
+      if (control) {
+        control.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+      }
+    });
+  }
+
+  hasFieldError(fieldName: string): boolean {
+    const field = this.feedbackForm.get(fieldName);
+    if (!field) return false;
+    
+    return field.invalid && (field.touched || field.dirty);
+  }
+
+  getFieldErrorMessage(fieldName: string): string {
+    const field = this.feedbackForm.get(fieldName);
+    if (!field || !field.errors) return '';
+    
+    if (field.errors['required']) {
+      return `${this.getFieldDisplayName(fieldName)} is required`;
+    }
+    if (field.errors['minlength']) {
+      const minLength = field.errors['minlength'].requiredLength;
+      return `${this.getFieldDisplayName(fieldName)} must be at least ${minLength} characters`;
+    }
+    if (field.errors['maxlength']) {
+      const maxLength = field.errors['maxlength'].requiredLength;
+      return `${this.getFieldDisplayName(fieldName)} must not exceed ${maxLength} characters`;
+    }
+    if (field.errors['pattern']) {
+      if (fieldName === 'bookingId') {
+        return 'Please enter a valid booking ID';
+      }
+    }
+    
+    const errorKeys = Object.keys(field.errors);
+    for (const errorKey of errorKeys) {
+      if (field.errors[errorKey] && typeof field.errors[errorKey] === 'string') {
+        return field.errors[errorKey];
+      }
+    }
+    
+    return `${this.getFieldDisplayName(fieldName)} is invalid`;
+  }
+
+  private getFieldDisplayName(fieldName: string): string {
+    const displayNames: { [key: string]: string } = {
+      bookingId: 'Booking ID',
+      description: 'Feedback description',
+      rating: 'Rating'
+    };
+    return displayNames[fieldName] || fieldName;
+  }
+
+  onFieldBlur(fieldName: string) {
+    const field = this.feedbackForm.get(fieldName);
+    if (field) {
+      field.markAsTouched();
+      field.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+    }
   }
 
   submitFeedback() {
@@ -372,20 +469,51 @@ export class FeedbackComponent {
           this.isLoading = false;
           console.error('Error submitting feedback:', error);
           
-          let errorMessage = 'Failed to submit feedback. Please try again.';
-          
-          // Handle validation errors from backend
-          if (error.error && error.error.message) {
-            errorMessage = error.error.message;
-          } else if (error.status === 400) {
-            errorMessage = 'Please check your input and try again.';
+          if (error.error && error.error.errors) {
+            this.handleBackendValidationErrors(error.error.errors);
+          } else {
+            let errorMessage = 'Failed to submit feedback. Please try again.';
+            
+            if (error.error && error.error.message) {
+              errorMessage = error.error.message;
+            } else if (error.status === 400) {
+              errorMessage = 'Please check your input and try again.';
+            }
+            
+            this.snackBar.open(errorMessage, 'Close', { duration: 5000 });
           }
-          
-          this.snackBar.open(errorMessage, 'Close', { duration: 5000 });
         }
       });
     } else {
-      this.snackBar.open('Please fill all fields correctly', 'Close', { duration: 3000 });
+      this.markFormGroupTouched(this.feedbackForm);
     }
+  }
+
+  private handleBackendValidationErrors(errors: any) {
+    Object.keys(this.feedbackForm.controls).forEach(key => {
+      const control = this.feedbackForm.get(key);
+      if (control) {
+        control.setErrors(null);
+      }
+    });
+
+    Object.keys(errors).forEach(fieldName => {
+      const control = this.feedbackForm.get(fieldName);
+      if (control) {
+        control.setErrors({ [fieldName]: errors[fieldName] });
+        control.markAsTouched();
+      }
+    });
+
+    this.snackBar.open('Please correct the validation errors below', 'Close', { duration: 5000 });
+  }
+
+  private markFormGroupTouched(formGroup: FormGroup) {
+    Object.keys(formGroup.controls).forEach(key => {
+      const control = formGroup.get(key);
+      if (control) {
+        control.markAsTouched();
+      }
+    });
   }
 }

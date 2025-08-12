@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TrackingResponse } from '../models/tracking.model';
+import { AuthService } from './auth.service';
 
 @Injectable({
   providedIn: 'root'
@@ -9,27 +10,28 @@ import { TrackingResponse } from '../models/tracking.model';
 export class TrackingService {
   private baseUrl = 'http://localhost:8080/api/tracking';
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private authService: AuthService) { }
 
-  private getHeaders(): HttpHeaders {
-    // Try to get customer token first, then officer token
-    const customerToken = localStorage.getItem('customer_token');
-    const officerToken = localStorage.getItem('officer_token');
-    const token = customerToken || officerToken;
+  private getAuthHeaders(): HttpHeaders {
+    const customerToken = this.authService.getCustomerToken();
+    const officerToken = this.authService.getOfficerToken();
     
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    });
+    if (customerToken) {
+      return new HttpHeaders().set('Authorization', `Bearer ${customerToken}`);
+    } else if (officerToken) {
+      return new HttpHeaders().set('Authorization', `Bearer ${officerToken}`);
+    }
+    
+    return new HttpHeaders();
   }
 
   trackCustomerBooking(bookingId: string): Observable<TrackingResponse> {
     console.log('Tracking service - tracking customer booking:', bookingId);
-    console.log('Headers:', this.getHeaders());
-    return this.http.get<TrackingResponse>(`${this.baseUrl}/customer/${bookingId}`, { headers: this.getHeaders() });
+    console.log('Headers:', this.getAuthHeaders());
+    return this.http.get<TrackingResponse>(`${this.baseUrl}/customer/${bookingId}`, { headers: this.getAuthHeaders() });
   }
 
   trackOfficerBooking(bookingId: string): Observable<TrackingResponse> {
-    return this.http.get<TrackingResponse>(`${this.baseUrl}/officer/${bookingId}`, { headers: this.getHeaders() });
+    return this.http.get<TrackingResponse>(`${this.baseUrl}/officer/${bookingId}`, { headers: this.getAuthHeaders() });
   }
 } 

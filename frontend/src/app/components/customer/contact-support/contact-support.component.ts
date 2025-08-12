@@ -150,7 +150,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       margin-bottom: 15px;
       font-size: 1.5rem;
       font-weight: 700;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .support-info p {
@@ -220,7 +219,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       margin-bottom: 15px;
       font-size: 1.3rem;
       font-weight: 700;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .additional-info ul {

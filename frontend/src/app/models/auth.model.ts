@@ -9,6 +9,7 @@ export interface RegisterRequest {
   countryCode: string;
   mobileNumber: string;
   address: string;
+  getUpdatesVia: string;
   password: string;
   confirmPassword: string;
   preferences?: string;
@@ -24,7 +25,7 @@ export interface AuthResponse {
   email?: string;
   countryCode?: string;
   mobileNumber?: string;
-  address?: string;
+  address: string;
   role?: string;
-  uniqueId?: string; // Add this field
+  uniqueId?: string;
 } 

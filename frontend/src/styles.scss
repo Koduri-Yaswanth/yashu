@@ -1,182 +1,464 @@
-/* You can add global styles to this file, and also import other style files */
-@use '@angular/material' as mat;
-
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
-
-/* Custom theme colors */
-:root {
-  --primary-color: #3f51b5;
-  --accent-color: #ff4081;
-  --warn-color: #f44336;
-  --success-color: #4caf50;
-  --background-color: #fafafa;
-  --surface-color: #ffffff;
-  --text-primary: #212121;
-  --text-secondary: #757575;
+/* Global styles for the application */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-/* Global styles */
-.mat-mdc-card {
+body {
+  font-family: 'Roboto', sans-serif;
+  background: #f5f5f5;
+}
+
+/* Top colored bar for customer components */
+app-customer .top-color-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: linear-gradient(90deg, #00bcd4, #00acc1, #00bcd4);
+  z-index: 1000;
+  box-shadow: 0 2px 8px rgba(0, 188, 212, 0.3);
+}
+
+/* Top colored bar for officer components */
+app-officer .top-color-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: linear-gradient(90deg, #ff6b35, #ff5722, #ff6b35);
+  z-index: 1000;
+  box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
+}
+
+/* Adjust content containers to account for top bar */
+app-customer .dashboard-container,
+app-customer .booking-container,
+app-customer .tracking-container,
+app-customer .bookings-container,
+app-customer .payment-container,
+app-customer .success-container,
+app-customer .cancel-container,
+app-customer .feedback-container,
+app-customer .invoice-container,
+app-customer .profile-container,
+app-customer .contact-container,
+app-customer .pickup-container,
+app-customer .delivery-container {
+  padding-top: 8px !important;
+}
+
+app-officer .dashboard-container,
+app-officer .booking-container,
+app-officer .tracking-container,
+app-officer .bookings-container,
+app-officer .payment-container,
+app-officer .success-container,
+app-officer .cancel-container,
+app-officer .feedback-container,
+app-officer .invoice-container,
+app-officer .profile-container,
+app-officer .contact-container,
+app-officer .pickup-container,
+app-officer .delivery-container {
+  padding-top: 8px !important;
+}
+
+/* Global styles for input text color consistency */
+app-customer ::ng-deep .mat-mdc-input-element,
+app-customer ::ng-deep .mat-mdc-select-value,
+app-customer ::ng-deep .mat-mdc-form-field,
+app-customer ::ng-deep .mat-mdc-text-field-wrapper,
+app-customer ::ng-deep input[type="text"],
+app-customer ::ng-deep input[type="email"],
+app-customer ::ng-deep input[type="password"],
+app-customer ::ng-deep input[type="number"],
+app-customer ::ng-deep textarea,
+app-customer ::ng-deep select,
+app-officer ::ng-deep .mat-mdc-input-element,
+app-officer ::ng-deep .mat-mdc-select-value,
+app-officer ::ng-deep .mat-mdc-form-field,
+app-officer ::ng-deep .mat-mdc-text-field-wrapper,
+app-officer ::ng-deep input[type="text"],
+app-officer ::ng-deep input[type="email"],
+app-officer ::ng-deep input[type="password"],
+app-officer ::ng-deep input[type="number"],
+app-officer ::ng-deep textarea,
+app-officer ::ng-deep select {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-weight: 400 !important;
+}
+
+/* Global styles for displayed text colors in customer components */
+app-customer ::ng-deep .info-item strong,
+app-customer ::ng-deep .detail-item strong,
+app-customer ::ng-deep .summary-item strong,
+app-customer ::ng-deep .info-grid strong,
+app-customer ::ng-deep .detail-grid strong,
+app-customer ::ng-deep .summary-grid strong {
+  color: #00bcd4 !important;
+  font-weight: 600 !important;
+}
+
+app-customer ::ng-deep .info-item span,
+app-customer ::ng-deep .detail-item span,
+app-customer ::ng-deep .summary-item span,
+app-customer ::ng-deep .info-grid span,
+app-customer ::ng-deep .detail-grid span,
+app-customer ::ng-deep .summary-grid span {
+  color: #ffffff !important;
+  font-weight: 400 !important;
+}
+
+/* Global styles for displayed text colors in officer components */
+app-officer ::ng-deep .info-item strong,
+app-officer ::ng-deep .detail-item strong,
+app-officer ::ng-deep .summary-item strong,
+app-officer ::ng-deep .info-grid strong,
+app-officer ::ng-deep .detail-grid strong,
+app-officer ::ng-deep .summary-grid strong {
+  color: #ff6b35 !important;
+  font-weight: 600 !important;
+}
+
+app-officer ::ng-deep .info-item span,
+app-officer ::ng-deep .detail-item span,
+app-officer ::ng-deep .summary-item span,
+app-officer ::ng-deep .info-grid span,
+app-officer ::ng-deep .detail-grid span,
+app-officer ::ng-deep .summary-grid span {
+  color: #ffffff !important;
+  font-weight: 400 !important;
+}
+
+/* Global styles for download buttons in customer components */
+app-customer ::ng-deep .download-btn,
+app-customer ::ng-deep .mat-mdc-raised-button.download-btn,
+app-customer ::ng-deep .mat-mdc-stroked-button {
+  background: transparent !important;
+  color: #00bcd4 !important;
+  -webkit-text-fill-color: #00bcd4 !important;
+  border: 2px solid #00bcd4 !important;
   border-radius: 12px !important;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1) !important;
-  transition: box-shadow 0.3s ease !important;
+  padding: 16px 32px !important;
+  font-size: 1.1rem !important;
+  font-weight: 600 !important;
+  transition: all 0.3s ease !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  /* Force override any remaining Material Design styles */
+  --mdc-filled-button-container-color: transparent !important;
+  --mdc-filled-button-label-text-color: #00bcd4 !important;
+  --mdc-filled-button-container-elevation: 0 !important;
+  --mdc-filled-button-container-shadow-color: transparent !important;
+  --mdc-filled-button-container-shape: 12px !important;
+  --mdc-outlined-button-container-color: transparent !important;
+  --mdc-outlined-button-label-text-color: #00bcd4 !important;
+  --mdc-outlined-button-outline-color: #00bcd4 !important;
+  --mdc-outlined-button-container-shape: 12px !important;
 }
 
-.mat-mdc-card:hover {
-  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2) !important;
+/* Override internal Material Design button elements */
+app-customer ::ng-deep .download-btn .mdc-button__label,
+app-customer ::ng-deep .mat-mdc-raised-button.download-btn .mdc-button__label,
+app-customer ::ng-deep .mat-mdc-stroked-button .mdc-button__label {
+  color: #00bcd4 !important;
+  -webkit-text-fill-color: #00bcd4 !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
 }
 
-.mat-mdc-button {
-  border-radius: 8px !important;
-  font-weight: 500 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.5px !important;
+app-customer ::ng-deep .download-btn .mdc-button,
+app-customer ::ng-deep .mat-mdc-raised-button.download-btn .mdc-button,
+app-customer ::ng-deep .mat-mdc-stroked-button .mdc-button {
+  background: transparent !important;
+  border: 2px solid #00bcd4 !important;
+  border-radius: 12px !important;
 }
 
-.mat-mdc-raised-button {
-  border-radius: 8px !important;
-  font-weight: 500 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.5px !important;
+app-customer ::ng-deep .download-btn .mdc-button__ripple,
+app-customer ::ng-deep .mat-mdc-raised-button.download-btn .mdc-button__ripple,
+app-customer ::ng-deep .mat-mdc-stroked-button .mdc-button__ripple {
+  background: rgba(0, 188, 212, 0.1) !important;
 }
 
-.mat-mdc-form-field {
-  width: 100% !important;
+app-customer ::ng-deep .download-btn .mdc-elevation-overlay,
+app-customer ::ng-deep .mat-mdc-raised-button.download-btn .mdc-elevation-overlay,
+app-customer ::ng-deep .mat-mdc-stroked-button .mdc-elevation-overlay {
+  background: transparent !important;
 }
 
-.mat-mdc-text-field-wrapper {
-  border-radius: 8px !important;
+app-customer ::ng-deep .download-btn .mat-mdc-button-touch-target,
+app-customer ::ng-deep .mat-mdc-raised-button.download-btn .mat-mdc-button-touch-target,
+app-customer ::ng-deep .mat-mdc-stroked-button .mat-mdc-button-touch-target {
+  background: transparent !important;
 }
 
-/* Success message styles */
-.success-message {
-  color: var(--success-color);
-  background-color: rgba(76, 175, 80, 0.1);
-  border: 1px solid var(--success-color);
-  border-radius: 8px;
-  padding: 12px;
-  margin: 8px 0;
+app-customer ::ng-deep .download-btn .mat-mdc-button-persistent-ripple,
+app-customer ::ng-deep .mat-mdc-raised-button.download-btn .mat-mdc-button-persistent-ripple,
+app-customer ::ng-deep .mat-mdc-stroked-button .mat-mdc-button-persistent-ripple {
+  background: rgba(0, 188, 212, 0.1) !important;
 }
 
-/* Error message styles */
-.error-message {
-  color: var(--warn-color);
-  background-color: rgba(244, 67, 54, 0.1);
-  border: 1px solid var(--warn-color);
-  border-radius: 8px;
-  padding: 12px;
-  margin: 8px 0;
+/* Target by ID for maximum specificity globally */
+#download-invoice-btn {
+  background: transparent !important;
+  color: #00bcd4 !important;
+  -webkit-text-fill-color: #00bcd4 !important;
+  border: 2px solid #00bcd4 !important;
+  border-radius: 12px !important;
+  padding: 16px 32px !important;
+  font-size: 1.1rem !important;
+  font-weight: 600 !important;
+  box-shadow: 0 8px 32px rgba(0, 188, 212, 0.2) !important;
+  transition: all 0.3s ease !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
 }
 
-/* Loading spinner styles */
-.loading-spinner {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 200px;
+#download-invoice-btn:hover:not(:disabled) {
+  background: rgba(0, 188, 212, 0.1) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 12px 40px rgba(0, 188, 212, 0.3) !important;
 }
 
-/* Page container styles */
-.page-container {
-  padding: 24px;
-  max-width: 1200px;
-  margin: 0 auto;
+#download-invoice-btn:disabled {
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
 }
 
-/* Form styles */
-.form-container {
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 24px;
+/* Global styles for left navigation layout */
+app-customer .dashboard-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
 }
 
-.form-section {
-  margin-bottom: 24px;
+app-customer .booking-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
 }
 
-.form-section h3 {
-  color: var(--primary-color);
-  margin-bottom: 16px;
-  font-weight: 500;
+app-customer .tracking-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
 }
 
-/* Table styles */
-.mat-mdc-table {
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+app-customer .bookings-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
 }
 
-.mat-mdc-header-row {
-  background-color: var(--primary-color);
-  color: white;
+app-customer .payment-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
 }
 
-.mat-mdc-header-cell {
-  color: white !important;
-  font-weight: 500 !important;
+app-customer .success-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
 }
 
-/* Responsive design */
-@media (max-width: 768px) {
-  .page-container {
-    padding: 16px;
-  }
-  
-  .form-container {
-    padding: 16px;
-  }
-  
-  .mat-mdc-card {
-    margin: 8px;
-  }
+app-customer .cancel-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
 }
 
-/* Animation classes */
-.fade-in {
-  animation: fadeIn 0.5s ease-in;
+app-customer .feedback-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+app-customer .invoice-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
 }
 
-.slide-in {
-  animation: slideIn 0.3s ease-out;
+app-customer .profile-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
 }
 
-@keyframes slideIn {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(0);
-  }
+app-customer .contact-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
+app-customer .pickup-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
 }
 
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 4px;
+app-customer .delivery-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--primary-color);
-  border-radius: 4px;
+app-officer .dashboard-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #303f9f;
-} 
+app-officer .booking-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
+}
+
+app-officer .tracking-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
+}
+
+app-officer .bookings-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
+}
+
+app-officer .payment-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
+}
+
+app-officer .success-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
+}
+
+app-officer .cancel-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
+}
+
+app-officer .feedback-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
+}
+
+app-officer .invoice-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
+}
+
+app-officer .profile-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
+}
+
+app-officer .contact-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
+}
+
+app-officer .pickup-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
+}
+
+app-officer .delivery-container {
+  margin-left: 280px !important;
+  transition: margin-left 0.3s ease !important;
+}
+
+/* Collapsed sidebar state */
+app-customer .left-nav-sidebar.sidebar-closed ~ .dashboard-container,
+app-customer .left-nav-sidebar.sidebar-closed ~ .booking-container,
+app-customer .left-nav-sidebar.sidebar-closed ~ .tracking-container,
+app-customer .left-nav-sidebar.sidebar-closed ~ .bookings-container,
+app-customer .left-nav-sidebar.sidebar-closed ~ .payment-container,
+app-customer .left-nav-sidebar.sidebar-closed ~ .success-container,
+app-customer .left-nav-sidebar.sidebar-closed ~ .cancel-container,
+app-customer .left-nav-sidebar.sidebar-closed ~ .feedback-container,
+app-customer .left-nav-sidebar.sidebar-closed ~ .invoice-container,
+app-customer .left-nav-sidebar.sidebar-closed ~ .profile-container,
+app-customer .left-nav-sidebar.sidebar-closed ~ .contact-container,
+app-customer .left-nav-sidebar.sidebar-closed ~ .pickup-container,
+app-customer .left-nav-sidebar.sidebar-closed ~ .delivery-container {
+  margin-left: 64px !important;
+}
+
+app-officer .left-nav-sidebar.sidebar-closed ~ .dashboard-container,
+app-officer .left-nav-sidebar.sidebar-closed ~ .booking-container,
+app-officer .left-nav-sidebar.sidebar-closed ~ .tracking-container,
+app-officer .left-nav-sidebar.sidebar-closed ~ .bookings-container,
+app-officer .left-nav-sidebar.sidebar-closed ~ .payment-container,
+app-officer .left-nav-sidebar.sidebar-closed ~ .success-container,
+app-officer .left-nav-sidebar.sidebar-closed ~ .cancel-container,
+app-officer .left-nav-sidebar.sidebar-closed ~ .feedback-container,
+app-officer .left-nav-sidebar.sidebar-closed ~ .invoice-container,
+app-officer .left-nav-sidebar.sidebar-closed ~ .profile-container,
+app-officer .left-nav-sidebar.sidebar-closed ~ .contact-container,
+app-officer .left-nav-sidebar.sidebar-closed ~ .pickup-container,
+app-officer .left-nav-sidebar.sidebar-closed ~ .delivery-container {
+  margin-left: 64px !important;
+}
+
+       /* Responsive adjustments for mobile */
+       @media (max-width: 768px) {
+         app-customer .dashboard-container,
+         app-customer .booking-container,
+         app-customer .tracking-container,
+         app-customer .bookings-container,
+         app-customer .payment-container,
+         app-customer .success-container,
+         app-customer .cancel-container,
+         app-customer .feedback-container,
+         app-customer .invoice-container,
+         app-customer .profile-container,
+         app-customer .contact-container,
+         app-customer .pickup-container,
+         app-customer .delivery-container {
+           margin-left: 0 !important;
+         }
+         
+         /* Override collapsed sidebar styles on mobile */
+         app-customer .left-nav-sidebar.sidebar-closed ~ .dashboard-container,
+         app-customer .left-nav-sidebar.sidebar-closed ~ .booking-container,
+         app-customer .left-nav-sidebar.sidebar-closed ~ .tracking-container,
+         app-customer .left-nav-sidebar.sidebar-closed ~ .bookings-container,
+         app-customer .left-nav-sidebar.sidebar-closed ~ .payment-container,
+         app-customer .left-nav-sidebar.sidebar-closed ~ .success-container,
+         app-customer .left-nav-sidebar.sidebar-closed ~ .cancel-container,
+         app-customer .left-nav-sidebar.sidebar-closed ~ .feedback-container,
+         app-customer .left-nav-sidebar.sidebar-closed ~ .invoice-container,
+         app-customer .left-nav-sidebar.sidebar-closed ~ .profile-container,
+         app-customer .left-nav-sidebar.sidebar-closed ~ .contact-container,
+         app-customer .left-nav-sidebar.sidebar-closed ~ .pickup-container,
+         app-customer .left-nav-sidebar.sidebar-closed ~ .delivery-container {
+           margin-left: 0 !important;
+         }
+
+         app-officer .dashboard-container,
+         app-officer .booking-container,
+         app-officer .tracking-container,
+         app-officer .bookings-container,
+         app-officer .payment-container,
+         app-officer .success-container,
+         app-officer .cancel-container,
+         app-officer .feedback-container,
+         app-officer .invoice-container,
+         app-officer .profile-container,
+         app-officer .contact-container,
+         app-officer .pickup-container,
+         app-officer .delivery-container {
+           margin-left: 0 !important;
+         }
+
+         app-officer .left-nav-sidebar.sidebar-closed ~ .dashboard-container,
+         app-officer .left-nav-sidebar.sidebar-closed ~ .booking-container,
+         app-officer .left-nav-sidebar.sidebar-closed ~ .tracking-container,
+         app-officer .left-nav-sidebar.sidebar-closed ~ .bookings-container,
+         app-officer .left-nav-sidebar.sidebar-closed ~ .payment-container,
+         app-officer .left-nav-sidebar.sidebar-closed ~ .success-container,
+         app-officer .left-nav-sidebar.sidebar-closed ~ .cancel-container,
+         app-officer .left-nav-sidebar.sidebar-closed ~ .feedback-container,
+         app-officer .left-nav-sidebar.sidebar-closed ~ .invoice-container,
+         app-officer .left-nav-sidebar.sidebar-closed ~ .profile-container,
+         app-officer .left-nav-sidebar.sidebar-closed ~ .contact-container,
+         app-officer .left-nav-sidebar.sidebar-closed ~ .pickup-container,
+         app-officer .left-nav-sidebar.sidebar-closed ~ .delivery-container {
+           margin-left: 0 !important;
+         }
+       } 

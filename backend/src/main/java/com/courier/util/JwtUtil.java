@@ -78,38 +78,27 @@ public class JwtUtil {
                 .setClaims(claims)
                 .setSubject(subject)
                 .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24)) // 24 hours
+                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24))
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
 
     public Boolean validateToken(String token, UserDetails userDetails) {
-        System.out.println("=== JwtUtil.validateToken (UserDetails) ===");
-        System.out.println("Validating token for user: " + userDetails.getUsername());
-        
         try {
-            final String email = extractEmail(token);
-            final boolean isValid = (email.equals(userDetails.getUsername()) && !isTokenExpired(token));
-            System.out.println("Token validation result: " + isValid);
+            final String subject = extractEmail(token);
+            final boolean isValid = (subject.equals(userDetails.getUsername()) && !isTokenExpired(token));
             return isValid;
         } catch (Exception e) {
-            System.out.println("Error validating token: " + e.getMessage());
             return false;
         }
     }
 
-    // New method to validate token with email string
     public Boolean validateToken(String token, String email) {
-        System.out.println("=== JwtUtil.validateToken (String) ===");
-        System.out.println("Validating token for email: " + email);
-        
         try {
             final String extractedEmail = extractEmail(token);
             final boolean isValid = (extractedEmail.equals(email) && !isTokenExpired(token));
-            System.out.println("Token validation result: " + isValid);
             return isValid;
         } catch (Exception e) {
-            System.out.println("Error validating token: " + e.getMessage());
             return false;
         }
     }

@@ -54,12 +54,22 @@ import { NavbarComponent } from '../../shared/navbar.component';
                 
                 <div class="form-field-container">
                   <label class="field-label">Booking ID</label>
-                  <mat-form-field appearance="outline" class="form-field">
-                    <input matInput formControlName="bookingId">
-                    <mat-error *ngIf="cancelForm.get('bookingId')?.hasError('required')">
-                      Booking ID is required
-                    </mat-error>
+                  <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('bookingId')">
+                    <input matInput formControlName="bookingId" placeholder="Enter booking ID to cancel" (blur)="onFieldBlur('bookingId')">
                   </mat-form-field>
+                  <div class="error-message" *ngIf="hasFieldError('bookingId')">
+                    {{ getFieldErrorMessage('bookingId') }}
+                  </div>
+                </div>
+
+                <div class="form-field-container">
+                  <label class="field-label">Cancellation Reason</label>
+                  <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('cancellationReason')">
+                    <textarea matInput formControlName="cancellationReason" rows="3" placeholder="Enter reason for cancellation (minimum 10 characters)" (blur)="onFieldBlur('cancellationReason')"></textarea>
+                  </mat-form-field>
+                  <div class="error-message" *ngIf="hasFieldError('cancellationReason')">
+                    {{ getFieldErrorMessage('cancellationReason') }}
+                  </div>
                 </div>
               </div>
 
@@ -194,7 +204,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       display: flex;
       align-items: center;
       gap: 12px;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .section-title mat-icon {
@@ -206,7 +215,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
 
     .form-field-container {
       width: 100%;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
     .field-label {
@@ -226,9 +235,17 @@ import { NavbarComponent } from '../../shared/navbar.component';
       color: #fff;
     }
 
-    /* Hide the default mat-label since we're using custom labels */
-    .form-field ::ng-deep .mat-mdc-form-field-label {
-      display: none !important;
+    .form-field ::ng-deep .mat-mdc-input-element {
+      color: #ffffff !important;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .form-field ::ng-deep .mat-mdc-input-element::placeholder {
+      color: rgba(255, 255, 255, 0.8) !important;
+      opacity: 1;
+      font-style: italic;
+      font-weight: 500;
     }
 
     .form-field ::ng-deep .mat-mdc-text-field-wrapper {
@@ -250,26 +267,12 @@ import { NavbarComponent } from '../../shared/navbar.component';
       box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.2);
     }
 
-    .form-field ::ng-deep .mat-mdc-input-element {
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 1rem;
+    .form-field ::ng-deep .mat-mdc-form-field-error {
+      display: none !important;
     }
 
-    .form-field ::ng-deep .mat-mdc-input-element::placeholder {
-      color: rgba(255, 255, 255, 0.8);
-      opacity: 1;
-      font-style: italic;
-      font-weight: 500;
-    }
-
-    .form-field ::ng-deep .mat-mdc-form-field-subscript-wrapper {
-      display: none;
-    }
-
-    /* Additional form field enhancements */
-    .form-field ::ng-deep .mat-mdc-form-field-infix {
-      padding: 12px 0;
+    .form-field ::ng-deep .mat-mdc-form-field-error-wrapper {
+      display: none !important;
     }
 
     .form-field ::ng-deep .mat-mdc-form-field-outline {
@@ -289,14 +292,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       color: #ff6b35;
     }
 
-    .form-field ::ng-deep .mat-mdc-form-field-error {
-      color: #ff6b6b;
-      font-size: 0.85rem;
-      margin-top: 8px;
-      font-weight: 500;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    }
-
     .cancel-actions {
       display: flex;
       gap: 16px;
@@ -305,7 +300,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+      background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
       color: #fff;
       border: none;
       border-radius: 12px;
@@ -315,12 +310,12 @@ import { NavbarComponent } from '../../shared/navbar.component';
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 8px 32px rgba(244, 67, 54, 0.3);
+      box-shadow: 0 2px 8px rgba(255, 107, 53, 0.2);
     }
 
     .btn-primary:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 40px rgba(244, 67, 54, 0.4);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
     }
 
     .btn-primary:disabled {
@@ -387,6 +382,31 @@ import { NavbarComponent } from '../../shared/navbar.component';
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     }
 
+    .error-message {
+      color: #ff6b6b;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      font-weight: 500;
+      padding: 8px 12px;
+      background: rgba(255, 107, 107, 0.1);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      border-radius: 6px;
+      margin-left: 4px;
+      display: block;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     @media (max-width: 768px) {
       .cancel-booking-container {
         padding: 60px 20px 20px;
@@ -436,64 +456,137 @@ export class OfficerCancelBookingComponent implements OnInit {
     private authService: AuthService
   ) {
     this.cancelForm = this.fb.group({
-      bookingId: ['', Validators.required]
+      bookingId: ['', [Validators.required, Validators.pattern(/^[A-Z]{2}\d{9}$/)]],
+      cancellationReason: ['', [Validators.required, Validators.minLength(10)]]
+    });
+
+    // Add real-time validation
+    this.cancelForm.valueChanges.subscribe(() => {
+      this.triggerValidation();
     });
   }
 
-  ngOnInit() {
-    // Check if officer is authenticated
-    if (!this.authService.isOfficerAuthenticated()) {
-      this.router.navigate(['/login']);
-    }
+  ngOnInit(): void {
+    this.addRealTimeValidation();
+    this.loadCancelData();
+    this.testBackendConnection();
+  }
+
+  private initializeForm(): void {
+    this.cancelForm = this.fb.group({
+      bookingId: ['', [Validators.required, Validators.pattern(/^[A-Z]{2}\d{9}$/)]],
+      cancellationReason: ['', [Validators.required, Validators.minLength(10)]]
+    });
+  }
+
+  private addRealTimeValidation(): void {
+    this.cancelForm.valueChanges.subscribe(() => {
+      this.clearErrors();
+    });
+  }
+
+  private loadCancelData(): void {
+    this.isLoading = false;
+  }
+
+  private clearErrors(): void {
+    Object.keys(this.cancelForm.controls).forEach(key => {
+      const control = this.cancelForm.get(key);
+      if (control) {
+        control.setErrors(null);
+      }
+    });
   }
 
   performCancellation() {
     if (this.cancelForm.valid) {
-      const bookingId = this.cancelForm.get('bookingId')?.value;
-      
-      // Check for officer token
-      const officerToken = localStorage.getItem('officer_token');
-      if (!officerToken) {
-        this.snackBar.open('Authentication error. Please login again.', 'Close', { duration: 3000 });
-        return;
-      }
+      this.isLoading = true;
+      const cancelData = this.cancelForm.value;
 
-      // Confirm cancellation
-      if (confirm('Are you sure you want to cancel this booking? This action cannot be undone.')) {
-        this.isLoading = true;
-        this.cancelResult = null; // Clear previous results
-        
-        this.cancelBookingService.cancelOfficerBooking(bookingId).subscribe({
-          next: (response) => {
-            this.isLoading = false;
-            
-            if (response.success) {
-              this.cancelResult = response;
-              this.snackBar.open('Booking cancelled successfully!', 'Close', { duration: 3000 });
-              this.cancelForm.reset();
-            } else {
-              this.snackBar.open(response.message || 'Cancellation failed', 'Close', { duration: 3000 });
-            }
-          },
-          error: (error) => {
-            this.isLoading = false;
-            
-            let errorMessage = 'Cancellation failed. Please try again.';
+      console.log('=== Officer Cancel Booking Debug ===');
+      console.log('Form data:', cancelData);
+      console.log('Form valid:', this.cancelForm.valid);
+      console.log('Form errors:', this.cancelForm.errors);
+      console.log('Form value:', this.cancelForm.value);
+      console.log('Cancelling booking:', cancelData);
+
+      this.cancelBookingService.cancelOfficerBooking(cancelData.bookingId).subscribe({
+        next: (response: any) => {
+          this.isLoading = false;
+          console.log('=== Cancel Response ===');
+          console.log('Full response:', response);
+          console.log('Response success:', response.success);
+          console.log('Response message:', response.message);
+          
+          if (response.success) {
+            this.cancelResult = response;
+            this.snackBar.open('Booking cancelled successfully!', 'Close', { duration: 3000 });
+          } else {
+            this.snackBar.open(response.message || 'Failed to cancel booking', 'Close', { duration: 3000 });
+          }
+        },
+        error: (error: any) => {
+          this.isLoading = false;
+          console.error('=== Cancel Error ===');
+          console.error('Error cancelling booking:', error);
+          console.error('Error status:', error.status);
+          console.error('Error message:', error.message);
+          console.error('Error error:', error.error);
+          
+          if (error.error && error.error.errors) {
+            this.handleBackendValidationErrors(error.error.errors);
+          } else {
+            let errorMessage = 'Failed to cancel booking. Please try again.';
             if (error.error && error.error.message) {
               errorMessage = error.error.message;
             } else if (error.status === 401) {
               errorMessage = 'Authentication failed. Please login again.';
             } else if (error.status === 404) {
               errorMessage = 'Booking not found. Please check the booking ID.';
+            } else if (error.status === 400) {
+              errorMessage = 'Invalid request. Please check your input.';
+            } else if (error.status === 500) {
+              errorMessage = 'Server error. Please try again later.';
             }
-            
-            this.snackBar.open(errorMessage, 'Close', { duration: 3000 });
+            this.snackBar.open(errorMessage, 'Close', { duration: 5000 });
           }
-        });
-      }
+        }
+      });
     } else {
-      this.snackBar.open('Please enter a valid booking ID', 'Close', { duration: 3000 });
+      console.log('=== Form Validation Failed ===');
+      console.log('Form valid:', this.cancelForm.valid);
+      console.log('Form errors:', this.cancelForm.errors);
+      console.log('Form value:', this.cancelForm.value);
+      this.markFormGroupTouched(this.cancelForm);
     }
+  }
+
+  private handleBackendValidationErrors(errors: any) {
+    Object.keys(this.cancelForm.controls).forEach(key => {
+      const control = this.cancelForm.get(key);
+      if (control) {
+        control.setErrors(null);
+      }
+    });
+
+    Object.keys(errors).forEach(fieldName => {
+      const control = this.cancelForm.get(fieldName);
+      if (control) {
+        control.setErrors({ [fieldName]: errors[fieldName] });
+        control.markAsTouched();
+      }
+    });
+
+    this.snackBar.open('Please correct the validation errors below', 'Close', { duration: 5000 });
+  }
+
+  private markFormGroupTouched(formGroup: FormGroup) {
+    Object.keys(formGroup.controls).forEach(key => {
+      const control = formGroup.get(key);
+      if (control) {
+        control.markAsTouched();
+      }
+    });
   }
 
   extractBookingId(): string {
@@ -504,5 +597,76 @@ export class OfficerCancelBookingComponent implements OnInit {
     // Extract booking ID from message using regex
     const match = this.cancelResult.message.match(/BK\d+/);
     return match ? match[0] : this.cancelForm.get('bookingId')?.value || '';
+  }
+
+  private triggerValidation() {
+    Object.keys(this.cancelForm.controls).forEach(key => {
+      const control = this.cancelForm.get(key);
+      if (control) {
+        control.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+      }
+    });
+  }
+
+  hasFieldError(fieldName: string): boolean {
+    const field = this.cancelForm.get(fieldName);
+    if (!field) return false;
+    
+    return field.invalid && (field.touched || field.dirty);
+  }
+
+  getFieldErrorMessage(fieldName: string): string {
+    const field = this.cancelForm.get(fieldName);
+    if (!field || !field.errors) return '';
+    
+    if (field.errors['required']) {
+      return `${this.getFieldDisplayName(fieldName)} is required`;
+    }
+    if (field.errors['minlength']) {
+      const minLength = field.errors['minlength'].requiredLength;
+      return `${this.getFieldDisplayName(fieldName)} must be at least ${minLength} characters`;
+    }
+    if (field.errors['pattern']) {
+      if (fieldName === 'bookingId') {
+        return 'Please enter a valid booking ID (e.g., BK123456789)';
+      }
+    }
+    
+    const errorKeys = Object.keys(field.errors);
+    for (const errorKey of errorKeys) {
+      if (field.errors[errorKey] && typeof field.errors[errorKey] === 'string') {
+        return field.errors[errorKey];
+      }
+    }
+    
+    return `${this.getFieldDisplayName(fieldName)} is invalid`;
+  }
+
+  private getFieldDisplayName(fieldName: string): string {
+    const displayNames: { [key: string]: string } = {
+      bookingId: 'Booking ID',
+      cancellationReason: 'Cancellation reason'
+    };
+    return displayNames[fieldName] || fieldName;
+  }
+
+  onFieldBlur(fieldName: string) {
+    const field = this.cancelForm.get(fieldName);
+    if (field) {
+      field.markAsTouched();
+      field.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+    }
+  }
+
+  private testBackendConnection() {
+    console.log('=== Testing Backend Connection ===');
+    this.cancelBookingService.testAuthentication().subscribe({
+      next: (response: any) => {
+        console.log('Backend connection test successful:', response);
+      },
+      error: (error: any) => {
+        console.error('Backend connection test failed:', error);
+      }
+    });
   }
 } 

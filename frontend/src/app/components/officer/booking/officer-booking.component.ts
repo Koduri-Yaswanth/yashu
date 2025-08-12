@@ -78,45 +78,36 @@ import { NavbarComponent } from '../../shared/navbar.component';
                 <div class="form-row">
                   <div class="form-field-container">
                     <label class="field-label">Receiver Name</label>
-                    <mat-form-field appearance="outline" class="form-field">
-                      <input matInput formControlName="receiverName">
-                      <mat-error *ngIf="bookingForm.get('receiverName')?.hasError('required')">
-                        Receiver name is required
-                      </mat-error>
+                    <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('receiverName')">
+                      <input matInput formControlName="receiverName" placeholder="Enter receiver name" (blur)="onFieldBlur('receiverName')">
                     </mat-form-field>
+                    <div class="error-message" *ngIf="hasFieldError('receiverName')">
+                      {{ getFieldErrorMessage('receiverName') }}
+                    </div>
                   </div>
                 </div>
 
                 <div class="form-row">
                   <div class="form-field-container">
                     <label class="field-label">Receiver Address</label>
-                    <mat-form-field appearance="outline" class="form-field">
-                      <textarea matInput formControlName="receiverAddress" rows="3"></textarea>
-                      <mat-error *ngIf="bookingForm.get('receiverAddress')?.hasError('required')">
-                        Receiver address is required
-                      </mat-error>
+                    <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('receiverAddress')">
+                      <textarea matInput formControlName="receiverAddress" rows="3" placeholder="Enter receiver address" (blur)="onFieldBlur('receiverAddress')"></textarea>
                     </mat-form-field>
+                    <div class="error-message" *ngIf="hasFieldError('receiverAddress')">
+                      {{ getFieldErrorMessage('receiverAddress') }}
+                    </div>
                   </div>
                 </div>
 
                 <div class="form-row">
-                  <div class="form-field-container">
+                   <div class="form-field-container">
                     <label class="field-label">Receiver Mobile</label>
-                    <mat-form-field appearance="outline" class="form-field">
-                      <input matInput formControlName="receiverMobile" type="tel" placeholder="Enter 10-digit mobile number">
-                      <mat-error *ngIf="bookingForm.get('receiverMobile')?.hasError('required')">
-                        Receiver mobile is required
-                      </mat-error>
-                                             <mat-error *ngIf="bookingForm.get('receiverMobile')?.hasError('pattern')">
-                         Please enter a valid 10-digit mobile number
-                       </mat-error>
-                      <mat-error *ngIf="bookingForm.get('receiverMobile')?.hasError('minlength')">
-                        Mobile number must be exactly 10 digits
-                      </mat-error>
-                      <mat-error *ngIf="bookingForm.get('receiverMobile')?.hasError('maxlength')">
-                        Mobile number must be exactly 10 digits
-                      </mat-error>
+                    <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('receiverMobile')">
+                      <input matInput formControlName="receiverMobile" type="tel" placeholder="Enter 10-digit mobile number" (blur)="onFieldBlur('receiverMobile')">
                     </mat-form-field>
+                    <div class="error-message" *ngIf="hasFieldError('receiverMobile')">
+                      {{ getFieldErrorMessage('receiverMobile') }}
+                    </div>
                   </div>
                 </div>
 
@@ -131,65 +122,57 @@ import { NavbarComponent } from '../../shared/navbar.component';
                 <div class="form-row">
                   <div class="form-field-container">
                     <label class="field-label">Package Weight (grams)</label>
-                    <mat-form-field appearance="outline" class="form-field">
-                                             <input matInput type="number" formControlName="parcelWeight" (input)="calculateCost()" 
-                              placeholder="Enter weight in grams" min="1" step="1">
-                      <mat-error *ngIf="bookingForm.get('parcelWeight')?.hasError('required')">
-                        Package weight is required
-                      </mat-error>
-                                             <mat-error *ngIf="bookingForm.get('parcelWeight')?.hasError('min')">
-                         Weight must be at least 1 gram
-                       </mat-error>
-                      <mat-error *ngIf="bookingForm.get('parcelWeight')?.hasError('max')">
-                        Weight cannot exceed 1000000 grams (1000 kg)
-                      </mat-error>
-                      <mat-error *ngIf="bookingForm.get('parcelWeight')?.hasError('pattern')">
-                        Please enter a valid number
-                      </mat-error>
+                    <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('parcelWeight')">
+                      <input matInput type="number" formControlName="parcelWeight" (input)="calculateCost()" 
+                             placeholder="Enter weight in grams" min="1" step="1" (blur)="onFieldBlur('parcelWeight')">
                     </mat-form-field>
+                    <div class="error-message" *ngIf="hasFieldError('parcelWeight')">
+                      {{ getFieldErrorMessage('parcelWeight') }}
+                    </div>
                   </div>
                 </div>
 
                 <div class="form-row">
                   <div class="form-field-container">
                     <label class="field-label">Package Description</label>
-                    <mat-form-field appearance="outline" class="form-field">
-                      <textarea matInput formControlName="parcelDescription" rows="3"></textarea>
-                      <mat-error *ngIf="bookingForm.get('parcelDescription')?.hasError('required')">
-                        Package description is required
-                      </mat-error>
+                    <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('parcelDescription')">
+                      <textarea matInput formControlName="parcelDescription" rows="3" placeholder="Enter package description" (blur)="onFieldBlur('parcelDescription')"></textarea>
                     </mat-form-field>
+                    <div class="error-message" *ngIf="hasFieldError('parcelDescription')">
+                      {{ getFieldErrorMessage('parcelDescription') }}
+                    </div>
                   </div>
                 </div>
 
                 <div class="form-row">
                   <div class="form-field-container">
                     <label class="field-label">Delivery Type</label>
-                    <mat-form-field appearance="outline" class="form-field">
-                      <mat-select formControlName="deliveryType" (selectionChange)="calculateCost()">
+                    <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('deliveryType')">
+                      <mat-select formControlName="deliveryType" (selectionChange)="calculateCost()" (blur)="onFieldBlur('deliveryType')">
                         <mat-option value="STANDARD">Standard Delivery</mat-option>
                         <mat-option value="EXPRESS">Express Delivery</mat-option>
                         <mat-option value="SAME_DAY">Same Day Delivery</mat-option>
                       </mat-select>
-                      <mat-error *ngIf="bookingForm.get('deliveryType')?.hasError('required')">
-                        Delivery type is required
-                      </mat-error>
                     </mat-form-field>
+                    <div class="error-message" *ngIf="hasFieldError('deliveryType')">
+                      {{ getFieldErrorMessage('deliveryType') }}
+                    </div>
                   </div>
                 </div>
 
                 <div class="form-row">
                   <div class="form-field-container">
                     <label class="field-label">Packing Type</label>
-                    <mat-form-field appearance="outline" class="form-field">
-                                             <mat-select formControlName="packingType" (selectionChange)="calculateCost()">
-                         <mat-option value="BASIC">Basic Packing</mat-option>
-                         <mat-option value="PREMIUM">Premium Packing</mat-option>
-                       </mat-select>
-                      <mat-error *ngIf="bookingForm.get('packingType')?.hasError('required')">
-                        Packing type is required
-                      </mat-error>
+                    <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('packingType')">
+                      <mat-select formControlName="packingType" (selectionChange)="calculateCost()" (blur)="onFieldBlur('packingType')">
+                        <mat-option value="BASIC">Basic Packing</mat-option>
+                        <mat-option value="REGULAR">Regular Packing</mat-option>
+                        <mat-option value="PREMIUM">Premium Packing</mat-option>
+                      </mat-select>
                     </mat-form-field>
+                    <div class="error-message" *ngIf="hasFieldError('packingType')">
+                      {{ getFieldErrorMessage('packingType') }}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -202,20 +185,14 @@ import { NavbarComponent } from '../../shared/navbar.component';
                 <div class="form-row">
                   <div class="form-field-container">
                     <label class="field-label">Pickup Date</label>
-                    <mat-form-field appearance="outline" class="form-field">
+                    <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('pickupDate')">
                       <input matInput [matDatepicker]="pickupPicker" formControlName="pickupDate" 
-                             (dateChange)="onPickupDateChange()" placeholder="Select pickup date">
+                             (dateChange)="onPickupDateChange()" placeholder="Select pickup date" (blur)="onFieldBlur('pickupDate')">
                       <mat-datepicker-toggle matSuffix [for]="pickupPicker"></mat-datepicker-toggle>
                       <mat-datepicker #pickupPicker [startAt]="minPickupDate"></mat-datepicker>
-                      <mat-error *ngIf="bookingForm.get('pickupDate')?.hasError('required')">
-                        Pickup date is required
-                      </mat-error>
-                      <mat-error *ngIf="bookingForm.get('pickupDate')?.hasError('pastDate')">
-                        Pickup date cannot be in the past
-                      </mat-error>
-                      <mat-error *ngIf="bookingForm.get('pickupDate')?.hasError('invalidDate')">
-                        Please select a valid date
-                      </mat-error>
+                      <div class="error-message" *ngIf="hasFieldError('pickupDate')">
+                        {{ getFieldErrorMessage('pickupDate') }}
+                      </div>
                     </mat-form-field>
                   </div>
                 </div>
@@ -223,23 +200,14 @@ import { NavbarComponent } from '../../shared/navbar.component';
                 <div class="form-row">
                   <div class="form-field-container">
                     <label class="field-label">Drop-off Date</label>
-                    <mat-form-field appearance="outline" class="form-field">
-                      <input matInput [matDatepicker]="dropoffPicker" formControlName="dropoffDate" 
-                             (dateChange)="onDropoffDateChange()" placeholder="Select drop-off date">
+                                        <mat-form-field appearance="outline" class="form-field" [class.mat-form-field-invalid]="hasFieldError('dropoffDate')">
+                      <input matInput [matDatepicker]="dropoffPicker" formControlName="dropoffDate"
+                             (dateChange)="onDropoffDateChange()" placeholder="Select drop-off date" (blur)="onFieldBlur('dropoffDate')">
                       <mat-datepicker-toggle matSuffix [for]="dropoffPicker"></mat-datepicker-toggle>
                       <mat-datepicker #dropoffPicker [startAt]="minDropoffDate"></mat-datepicker>
-                      <mat-error *ngIf="bookingForm.get('dropoffDate')?.hasError('required')">
-                        Drop-off date is required
-                      </mat-error>
-                      <mat-error *ngIf="bookingForm.get('dropoffDate')?.hasError('invalidDateRange')">
-                        Drop-off date must be after pickup date
-                      </mat-error>
-                      <mat-error *ngIf="bookingForm.get('dropoffDate')?.hasError('pastDate')">
-                        Drop-off date cannot be in the past
-                      </mat-error>
-                      <mat-error *ngIf="bookingForm.get('dropoffDate')?.hasError('invalidDate')">
-                        Please select a valid date
-                      </mat-error>
+                      <div class="error-message" *ngIf="hasFieldError('dropoffDate')">
+                        {{ getFieldErrorMessage('dropoffDate') }}
+                      </div>
                     </mat-form-field>
                   </div>
                 </div>
@@ -341,6 +309,13 @@ import { NavbarComponent } from '../../shared/navbar.component';
       margin: 0;
     }
 
+    .booking-header h2 {
+      color: #ffffff;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
     .booking-card {
       background: rgba(255, 255, 255, 0.02);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -382,7 +357,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       display: flex;
       align-items: center;
       gap: 12px;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .section-title mat-icon {
@@ -462,6 +436,36 @@ import { NavbarComponent } from '../../shared/navbar.component';
       color: #fff;
     }
 
+    /* Error message styling */
+    .form-field ::ng-deep .mat-mdc-form-field-error,
+    .form-field ::ng-deep .mat-mdc-form-field-error-wrapper {
+      color: #ff6b6b !important;
+      font-size: 0.85rem !important;
+      margin-top: 8px !important;
+      font-weight: 500 !important;
+      display: block !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      position: static !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field.mat-form-field-invalid .mat-mdc-form-field-subscript-wrapper {
+      display: block !important;
+      height: auto !important;
+      overflow: visible !important;
+      min-height: 20px !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field.mat-form-field-invalid .mat-mdc-form-field-error-wrapper {
+      display: block !important;
+      height: auto !important;
+      overflow: visible !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
     /* Hide the default mat-label since we're using custom labels */
     .form-field ::ng-deep .mat-mdc-form-field-label {
       display: none !important;
@@ -487,16 +491,36 @@ import { NavbarComponent } from '../../shared/navbar.component';
     }
 
     .form-field ::ng-deep .mat-mdc-input-element {
-      color: #ffffff;
+      color: #ffffff !important;
       font-weight: 600;
       font-size: 1rem;
     }
 
     .form-field ::ng-deep .mat-mdc-input-element::placeholder {
-      color: rgba(255, 255, 255, 0.8);
+      color: rgba(255, 255, 255, 0.8) !important;
       opacity: 1;
       font-style: italic;
       font-weight: 500;
+    }
+
+    .form-field ::ng-deep .mat-mdc-input-element::-webkit-input-placeholder {
+      color: rgba(255, 255, 255, 0.8) !important;
+      opacity: 1;
+    }
+
+    .form-field ::ng-deep .mat-mdc-input-element::-moz-placeholder {
+      color: rgba(255, 255, 255, 0.8) !important;
+      opacity: 1;
+    }
+
+    .form-field ::ng-deep .mat-mdc-input-element:-ms-input-placeholder {
+      color: rgba(255, 255, 255, 0.8) !important;
+      opacity: 1;
+    }
+
+    .form-field ::ng-deep .mat-mdc-input-element:-moz-placeholder {
+      color: rgba(255, 255, 255, 0.8) !important;
+      opacity: 1;
     }
 
     .form-field ::ng-deep .mat-mdc-form-field-subscript-wrapper {
@@ -516,6 +540,43 @@ import { NavbarComponent } from '../../shared/navbar.component';
       color: #ff6b35;
     }
 
+    .error-message {
+      color: #ff6b6b;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      font-weight: 500;
+      padding: 8px 12px;
+      background: rgba(255, 107, 107, 0.1);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      border-radius: 6px;
+      margin-left: 4px;
+      display: block;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+      display: none !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-error {
+      display: none !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field-error-wrapper {
+      display: none !important;
+    }
+
     /* Enhanced focus states */
     .form-field ::ng-deep .mat-mdc-form-field.mat-focused .mat-mdc-form-field-outline-thick {
       color: #ff6b35;
@@ -530,36 +591,108 @@ import { NavbarComponent } from '../../shared/navbar.component';
       font-size: 0.85rem;
       margin-top: 8px;
       font-weight: 500;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     }
 
     /* Additional styling for select fields */
     .form-field ::ng-deep .mat-mdc-select-value {
-      color: #ffffff;
+      color: #ffffff !important;
     }
 
     .form-field ::ng-deep .mat-mdc-select-arrow {
-      color: #ffffff;
+      color: #ffffff !important;
     }
 
     .form-field ::ng-deep .mat-mdc-form-field.mat-focused .mat-mdc-select-value {
-      color: #ffffff;
+      color: #ffffff !important;
     }
 
     /* Date picker styling */
     .form-field ::ng-deep .mat-datepicker-toggle {
-      color: #ffffff;
+      color: #ffffff !important;
     }
 
     .form-field ::ng-deep .mat-datepicker-toggle:hover {
-      color: #ff6b35;
+      color: #ff6b35 !important;
     }
 
     /* Textarea styling */
     .form-field ::ng-deep textarea.mat-mdc-input-element {
-      color: #ffffff;
+      color: #ffffff !important;
       font-weight: 600;
       font-size: 1rem;
+    }
+
+    /* Ensure all input types have white text */
+    .form-field ::ng-deep input.mat-mdc-input-element,
+    .form-field ::ng-deep textarea.mat-mdc-input-element,
+    .form-field ::ng-deep .mat-mdc-select-value,
+    .form-field ::ng-deep .mat-mdc-select-arrow {
+      color: #ffffff !important;
+    }
+
+    /* Focus states with white text */
+    .form-field ::ng-deep .mat-mdc-form-field.mat-focused .mat-mdc-input-element,
+    .form-field ::ng-deep .mat-mdc-form-field.mat-focused .mat-mdc-select-value {
+      color: #ffffff !important;
+    }
+
+    /* Additional Material Design form field styling */
+    .form-field ::ng-deep .mat-mdc-form-field-focus-overlay {
+      background-color: transparent !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field.mat-focused .mat-mdc-form-field-outline-thick {
+      color: #ff6b35 !important;
+    }
+
+    .form-field ::ng-deep .mat-mdc-form-field.mat-focused .mat-mdc-form-field-outline {
+      color: rgba(255, 107, 53, 0.3) !important;
+    }
+
+    /* Ensure all text in form fields is white */
+    .form-field ::ng-deep .mat-mdc-form-field * {
+      color: #ffffff !important;
+    }
+
+    /* Specific override for input elements */
+    .form-field ::ng-deep .mat-mdc-form-field input,
+    .form-field ::ng-deep .mat-mdc-form-field textarea,
+    .form-field ::ng-deep .mat-mdc-form-field .mat-mdc-select-value {
+      color: #ffffff !important;
+    }
+
+    /* Override any Material Design default colors */
+    .form-field ::ng-deep .mat-mdc-form-field.mat-focused input,
+    .form-field ::ng-deep .mat-mdc-form-field.mat-focused textarea,
+    .form-field ::ng-deep .mat-mdc-form-field.mat-focused .mat-mdc-select-value {
+      color: #ffffff !important;
+    }
+
+    /* Handle autofill states */
+    .form-field ::ng-deep .mat-mdc-form-field input:-webkit-autofill,
+    .form-field ::ng-deep .mat-mdc-form-field input:-webkit-autofill:hover,
+    .form-field ::ng-deep .mat-mdc-form-field input:-webkit-autofill:focus,
+    .form-field ::ng-deep .mat-mdc-form-field input:-webkit-autofill:active {
+      -webkit-text-fill-color: #ffffff !important;
+      -webkit-box-shadow: 0 0 0 30px rgba(255, 255, 255, 0.15) inset !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    /* Ensure textarea autofill also has white text */
+    .form-field ::ng-deep .mat-mdc-form-field textarea:-webkit-autofill,
+    .form-field ::ng-deep .mat-mdc-form-field textarea:-webkit-autofill:hover,
+    .form-field ::ng-deep .mat-mdc-form-field textarea:-webkit-autofill:focus,
+    .form-field ::ng-deep .mat-mdc-form-field textarea:-webkit-autofill:active {
+      -webkit-text-fill-color: #ffffff !important;
+      -webkit-box-shadow: 0 0 0 30px rgba(255, 255, 255, 0.15) inset !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    /* Override any browser default input styling */
+    .form-field ::ng-deep .mat-mdc-form-field input,
+    .form-field ::ng-deep .mat-mdc-form-field textarea {
+      color: #ffffff !important;
+      caret-color: #ff6b35 !important;
     }
 
     .cost-breakdown {
@@ -611,6 +744,13 @@ import { NavbarComponent } from '../../shared/navbar.component';
       margin-top: 32px;
     }
 
+    .booking-actions h3 {
+      color: #ffffff;
+      margin-bottom: 16px;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
     .btn-primary {
       background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
       color: #fff;
@@ -622,12 +762,12 @@ import { NavbarComponent } from '../../shared/navbar.component';
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 8px 32px rgba(255, 107, 53, 0.3);
+      box-shadow: 0 2px 8px rgba(255, 107, 53, 0.2);
     }
 
     .btn-primary:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 40px rgba(255, 107, 53, 0.4);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
     }
 
     .btn-primary:disabled {
@@ -719,6 +859,10 @@ export class OfficerBookingComponent implements OnInit {
       pickupDate: ['', [Validators.required, this.pastDateValidator()]],
       dropoffDate: ['', [Validators.required, this.pastDateValidator()]]
     }, { validators: this.dateRangeValidator });
+
+    this.addRealTimeValidation();
+    this.setMinimumDates();
+    this.setDefaultTimes();
   }
 
   ngOnInit() {
@@ -730,13 +874,62 @@ export class OfficerBookingComponent implements OnInit {
     }
     
     this.calculateCost();
-    this.initializeDatePickers();
   }
 
-  initializeDatePickers() {
-    // Set minimum dates for date pickers
-    this.minPickupDate = new Date();
-    this.minDropoffDate = new Date();
+  private addRealTimeValidation(): void {
+    this.bookingForm.valueChanges.subscribe(() => {
+      this.clearErrors();
+    });
+  }
+
+  private setMinimumDates(): void {
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    
+    this.minPickupDate = today;
+    this.minDropoffDate = tomorrow;
+  }
+
+  private clearErrors(): void {
+    Object.keys(this.bookingForm.controls).forEach(key => {
+      const control = this.bookingForm.get(key);
+      if (control) {
+        control.setErrors(null);
+      }
+    });
+  }
+
+  private validateDates(): boolean {
+    const pickupDate = this.bookingForm.get('pickupDate')?.value;
+    const dropoffDate = this.bookingForm.get('dropoffDate')?.value;
+    
+    if (pickupDate && dropoffDate) {
+      const pickup = new Date(pickupDate);
+      const dropoff = new Date(dropoffDate);
+      
+      if (dropoff <= pickup) {
+        this.bookingForm.get('dropoffDate')?.setErrors({ invalidDate: true });
+        return false;
+      }
+    }
+    
+    return true;
+  }
+
+  private setDefaultTimes(): void {
+    const pickupDate = this.bookingForm.get('pickupDate')?.value;
+    const dropoffDate = this.bookingForm.get('dropoffDate')?.value;
+    
+    if (pickupDate) {
+      const timeString = '09:00';
+      this.bookingForm.patchValue({ pickupTime: timeString });
+    }
+    
+    if (dropoffDate) {
+      const timeString = '18:00';
+      this.bookingForm.patchValue({ dropoffTime: timeString });
+    }
   }
 
   pastDateValidator() {
@@ -851,7 +1044,7 @@ export class OfficerBookingComponent implements OnInit {
     
     this.subtotal = this.baseRate + this.weightCharge + this.deliveryCharge + this.packingCharge + this.adminFee;
     this.taxAmount = this.subtotal * 0.18; // 18% GST
-    this.calculatedCost = this.subtotal + this.taxAmount;
+    this.calculatedCost = Math.round(this.subtotal + this.taxAmount); // Round to nearest whole number
   }
 
   getDeliveryTypeName(): string {
@@ -884,25 +1077,44 @@ export class OfficerBookingComponent implements OnInit {
     if (this.bookingForm.valid) {
       this.isLoading = true;
       
-      // Convert form data to backend expected format
-      const bookingData = {
-        receiverName: this.bookingForm.get('receiverName')?.value,
-        receiverAddress: this.bookingForm.get('receiverAddress')?.value,
-        receiverMobile: this.bookingForm.get('receiverMobile')?.value,
-        parcelWeightInGram: parseInt(this.bookingForm.get('parcelWeight')?.value), // Convert to integer
-        parcelContentsDescription: this.bookingForm.get('parcelDescription')?.value,
-        parcelDeliveryType: this.bookingForm.get('deliveryType')?.value,
-        parcelPackingPreference: this.bookingForm.get('packingType')?.value,
-        parcelPickupTime: this.bookingForm.get('pickupDate')?.value ? this.combineDateTime(this.bookingForm.get('pickupDate')?.value, '09:00') : null,
-        parcelDropoffTime: this.bookingForm.get('dropoffDate')?.value ? this.combineDateTime(this.bookingForm.get('dropoffDate')?.value, '18:00') : null
-      };
+             // Convert form data to backend expected format
+       const bookingData = {
+         receiverName: this.bookingForm.get('receiverName')?.value,
+         receiverAddress: this.bookingForm.get('receiverAddress')?.value,
+         receiverMobile: this.bookingForm.get('receiverMobile')?.value,
+         parcelWeightInGram: parseInt(this.bookingForm.get('parcelWeight')?.value), // Convert to integer
+         parcelContentsDescription: this.bookingForm.get('parcelDescription')?.value,
+         parcelDeliveryType: this.bookingForm.get('deliveryType')?.value,
+         parcelPackingPreference: this.bookingForm.get('packingType')?.value,
+         parcelPickupTime: this.bookingForm.get('pickupDate')?.value ? this.combineDateTime(this.bookingForm.get('pickupDate')?.value, '09:00') : null,
+         parcelDropoffTime: this.bookingForm.get('dropoffDate')?.value ? this.combineDateTime(this.bookingForm.get('dropoffDate')?.value, '18:00') : null
+       };
+
+       console.log('Form values:', this.bookingForm.value);
+       console.log('Sending booking data:', bookingData);
 
       this.bookingService.createOfficerBooking(bookingData).subscribe({
         next: (response) => {
           this.isLoading = false;
-          this.snackBar.open('Booking created successfully!', 'Close', { duration: 3000 });
-          this.bookingForm.reset();
-          this.calculateCost();
+          if (response.success) {
+            console.log('=== Officer Booking Success ===');
+            console.log('Full response:', response);
+            console.log('Response.booking:', response.booking);
+            console.log('Response.booking.id:', response.booking?.id);
+            console.log('Response.booking.bookingId:', response.booking?.bookingId);
+            console.log('Calculated cost:', this.calculatedCost);
+            
+            this.snackBar.open('Booking created successfully!', 'Close', { duration: 3000 });
+            // Redirect to payment page with booking details
+            this.router.navigate(['/officer/payment'], {
+              queryParams: { 
+                bookingId: response.booking?.bookingId,
+                amount: this.calculatedCost
+              }
+            });
+          } else {
+            this.snackBar.open(response.message || 'Booking creation failed', 'Close', { duration: 3000 });
+          }
         },
         error: (error) => {
           this.isLoading = false;
@@ -927,7 +1139,86 @@ export class OfficerBookingComponent implements OnInit {
         }
       });
     } else {
-      this.snackBar.open('Please fill in all required fields correctly', 'Close', { duration: 3000 });
+      this.markFormGroupTouched(this.bookingForm);
+      // Remove general warning - let individual field errors show instead
     }
+  }
+
+  private markFormGroupTouched(formGroup: FormGroup) {
+    Object.keys(formGroup.controls).forEach(key => {
+      const control = formGroup.get(key);
+      if (control) {
+        control.markAsTouched();
+      }
+    });
+  }
+
+  hasFieldError(fieldName: string): boolean {
+    const field = this.bookingForm.get(fieldName);
+    if (!field) return false;
+    
+    return field.invalid && (field.touched || field.dirty);
+  }
+
+  getFieldErrorMessage(fieldName: string): string {
+    const field = this.bookingForm.get(fieldName);
+    if (!field || !field.errors) return '';
+    
+    if (field.errors['required']) {
+      return `${this.getFieldDisplayName(fieldName)} is required`;
+    }
+    if (field.errors['minlength']) {
+      const minLength = field.errors['minlength'].requiredLength;
+      return `${this.getFieldDisplayName(fieldName)} must be at least ${minLength} characters`;
+    }
+    if (field.errors['maxlength']) {
+      const maxLength = field.errors['maxlength'].requiredLength;
+      return `${this.getFieldDisplayName(fieldName)} must not exceed ${maxLength} characters`;
+    }
+    if (field.errors['pattern']) {
+      if (fieldName === 'receiverMobile') {
+        return 'Please enter a valid 10-digit mobile number';
+      }
+    }
+    if (field.errors['pastDate']) {
+      return 'Date cannot be in the past';
+    }
+    if (field.errors['dropoffDate']) {
+      return 'Dropoff date must be after pickup date';
+    }
+    
+    return `${this.getFieldDisplayName(fieldName)} is invalid`;
+  }
+
+  private getFieldDisplayName(fieldName: string): string {
+    const displayNames: { [key: string]: string } = {
+      receiverName: 'Receiver name',
+      receiverAddress: 'Receiver address',
+      receiverMobile: 'Receiver mobile',
+      parcelWeight: 'Parcel weight',
+      parcelDescription: 'Parcel description',
+      deliveryType: 'Delivery type',
+      packingType: 'Packing type',
+      pickupDate: 'Pickup date',
+      dropoffDate: 'Dropoff date'
+    };
+    return displayNames[fieldName] || fieldName;
+  }
+
+  onFieldBlur(fieldName: string) {
+    const field = this.bookingForm.get(fieldName);
+    if (field) {
+      field.markAsTouched();
+      field.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+    }
+  }
+
+  private triggerValidation() {
+    Object.keys(this.bookingForm.controls).forEach(key => {
+      const control = this.bookingForm.get(key);
+      if (control) {
+        control.updateValueAndValidity({ onlySelf: false, emitEvent: false });
+      }
+    });
   }
 } 

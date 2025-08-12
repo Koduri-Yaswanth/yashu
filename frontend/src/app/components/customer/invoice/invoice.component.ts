@@ -7,6 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute } from '@angular/router';
 import { PaymentService } from '../../../services/payment.service';
 import { NavbarComponent } from '../../shared/navbar.component';
+import { ViewEncapsulation } from '@angular/core';
 
 @Component({
   selector: 'app-invoice',
@@ -18,6 +19,7 @@ import { NavbarComponent } from '../../shared/navbar.component';
     MatProgressSpinnerModule,
     NavbarComponent
   ],
+  encapsulation: ViewEncapsulation.None,
   template: `
     <!-- Navigation -->
     <app-navbar type="customer" theme="customer"></app-navbar>
@@ -40,16 +42,16 @@ import { NavbarComponent } from '../../shared/navbar.component';
               <h3>Payment Information</h3>
               <div class="info-grid">
                 <div class="info-item">
-                  <strong>Payment ID:</strong> {{ invoiceData.paymentId }}
+                  <strong>Payment ID:</strong> <span>{{ invoiceData.paymentId }}</span>
                 </div>
                 <div class="info-item">
-                  <strong>Transaction ID:</strong> {{ invoiceData.transactionId }}
+                  <strong>Transaction ID:</strong> <span>{{ invoiceData.transactionId }}</span>
                 </div>
                 <div class="info-item">
-                  <strong>Invoice Number:</strong> {{ invoiceData.invoiceNumber }}
+                  <strong>Invoice Number:</strong> <span>{{ invoiceData.invoiceNumber }}</span>
                 </div>
                 <div class="info-item">
-                  <strong>Amount:</strong> ₹{{ invoiceData.serviceCost }}
+                  <strong>Amount:</strong> <span>₹{{ invoiceData.serviceCost }}</span>
                 </div>
               </div>
             </div>
@@ -58,16 +60,16 @@ import { NavbarComponent } from '../../shared/navbar.component';
               <h3>Receiver Information</h3>
               <div class="info-grid">
                 <div class="info-item">
-                  <strong>Name:</strong> {{ invoiceData.receiverName }}
+                  <strong>Name:</strong> <span>{{ invoiceData.receiverName }}</span>
                 </div>
                 <div class="info-item">
-                  <strong>Address:</strong> {{ invoiceData.receiverAddress }}
+                  <strong>Address:</strong> <span>{{ invoiceData.receiverAddress }}</span>
                 </div>
                 <div class="info-item">
-                  <strong>PIN:</strong> {{ invoiceData.receiverPin }}
+                  <strong>PIN:</strong> <span>{{ invoiceData.receiverPin }}</span>
                 </div>
                 <div class="info-item">
-                  <strong>Mobile:</strong> {{ invoiceData.receiverMobile }}
+                  <strong>Mobile:</strong> <span>{{ invoiceData.receiverMobile }}</span>
                 </div>
               </div>
             </div>
@@ -76,16 +78,16 @@ import { NavbarComponent } from '../../shared/navbar.component';
               <h3>Parcel Information</h3>
               <div class="info-grid">
                 <div class="info-item">
-                  <strong>Weight:</strong> {{ invoiceData.parcelWeight }}g
+                  <strong>Weight:</strong> <span>{{ invoiceData.parcelWeight }}g</span>
                 </div>
                 <div class="info-item">
-                  <strong>Contents:</strong> {{ invoiceData.parcelContents }}
+                  <strong>Contents:</strong> <span>{{ invoiceData.parcelContents }}</span>
                 </div>
                 <div class="info-item">
-                  <strong>Delivery Type:</strong> {{ invoiceData.deliveryType }}
+                  <strong>Delivery Type:</strong> <span>{{ invoiceData.deliveryType }}</span>
                 </div>
                 <div class="info-item">
-                  <strong>Packing:</strong> {{ invoiceData.packingPreference }}
+                  <strong>Packing:</strong> <span>{{ invoiceData.packingPreference }}</span>
                 </div>
               </div>
             </div>
@@ -94,19 +96,20 @@ import { NavbarComponent } from '../../shared/navbar.component';
               <h3>Timing Information</h3>
               <div class="info-grid">
                 <div class="info-item">
-                  <strong>Pickup Time:</strong> {{ invoiceData.pickupTime | date:'medium' }}
+                  <strong>Pickup Time:</strong> <span>{{ invoiceData.pickupTime | date:'medium' }}</span>
                 </div>
                 <div class="info-item">
-                  <strong>Drop-off Time:</strong> {{ invoiceData.dropoffTime | date:'medium' }}
+                  <strong>Drop-off Time:</strong> <span>{{ invoiceData.dropoffTime | date:'medium' }}</span>
                 </div>
                 <div class="info-item">
-                  <strong>Payment Time:</strong> {{ invoiceData.paymentTime | date:'medium' }}
+                  <strong>Payment Time:</strong> <span>{{ invoiceData.paymentTime | date:'medium' }}</span>
                 </div>
               </div>
             </div>
 
             <div class="invoice-actions">
-              <button mat-raised-button color="primary" (click)="downloadInvoice()">
+              <button id="download-invoice-btn" mat-raised-button (click)="downloadInvoice()" class="download-btn" 
+                      style="background: transparent !important; color: #00bcd4 !important; -webkit-text-fill-color: #00bcd4 !important; border: 2px solid #00bcd4 !important; border-radius: 12px !important; padding: 16px 32px !important; font-size: 1.1rem !important; font-weight: 600 !important; box-shadow: 0 8px 32px rgba(0, 188, 212, 0.2) !important; transition: all 0.3s ease !important; text-transform: none !important; letter-spacing: normal !important;">
                 Download Invoice
               </button>
               <button mat-button (click)="goBack()">
@@ -176,6 +179,13 @@ import { NavbarComponent } from '../../shared/navbar.component';
       margin: 0;
     }
 
+    .invoice-header h2 {
+      color: #ffffff;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
     .invoice-card {
       background: rgba(255, 255, 255, 0.02);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -214,7 +224,6 @@ import { NavbarComponent } from '../../shared/navbar.component';
       margin-bottom: 20px;
       font-size: 1.3rem;
       font-weight: 700;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .info-grid {
@@ -282,6 +291,142 @@ import { NavbarComponent } from '../../shared/navbar.component';
       background: rgba(255, 255, 255, 0.15);
       border-color: rgba(255, 255, 255, 0.3);
       transform: translateY(-1px);
+    }
+
+    .invoice-actions ::ng-deep .mat-mdc-raised-button.download-btn {
+      background: transparent !important;
+      color: #00bcd4 !important;
+      -webkit-text-fill-color: #00bcd4 !important;
+      border: 2px solid #00bcd4 !important;
+      border-radius: 12px !important;
+      padding: 16px 32px !important;
+      font-size: 1.1rem !important;
+      font-weight: 600 !important;
+      box-shadow: 0 8px 32px rgba(0, 188, 212, 0.2) !important;
+      transition: all 0.3s ease !important;
+      text-transform: none !important;
+      letter-spacing: normal !important;
+      /* Force override any remaining Material Design styles */
+      --mdc-filled-button-container-color: transparent !important;
+      --mdc-filled-button-label-text-color: #00bcd4 !important;
+      --mdc-filled-button-container-elevation: 0 !important;
+      --mdc-filled-button-container-shadow-color: transparent !important;
+      --mdc-filled-button-container-shape: 12px !important;
+    }
+
+    .invoice-actions ::ng-deep .mat-mdc-raised-button.download-btn .mdc-button__label {
+      color: #00bcd4 !important;
+      -webkit-text-fill-color: #00bcd4 !important;
+      /* Force override any remaining Material Design styles */
+      --mdc-filled-button-label-text-color: #00bcd4 !important;
+    }
+
+    .invoice-actions ::ng-deep .mat-mdc-raised-button.download-btn .mdc-button {
+      background: transparent !important;
+      color: #00bcd4 !important;
+      -webkit-text-fill-color: #00bcd4 !important;
+      border: 2px solid #00bcd4 !important;
+      /* Force override any remaining Material Design styles */
+      --mdc-filled-button-container-color: transparent !important;
+      --mdc-filled-button-label-text-color: #00bcd4 !important;
+      --mdc-filled-button-container-elevation: 0 !important;
+      --mdc-filled-button-container-shadow-color: transparent !important;
+      --mdc-filled-button-container-shape: 12px !important;
+    }
+
+    .invoice-actions ::ng-deep .mat-mdc-raised-button.download-btn .mdc-button__ripple {
+      background: transparent !important;
+      /* Force override any remaining Material Design styles */
+      --mdc-filled-button-ripple-color: transparent !important;
+    }
+
+    .invoice-actions ::ng-deep .mat-mdc-raised-button.download-btn .mdc-elevation-overlay {
+      background: transparent !important;
+      /* Force override any remaining Material Design styles */
+      --mdc-elevation-overlay-color: transparent !important;
+    }
+
+    /* Target the button wrapper and any other Material Design elements */
+    .invoice-actions ::ng-deep .mat-mdc-raised-button.download-btn .mat-mdc-button-touch-target {
+      background: transparent !important;
+    }
+
+    .invoice-actions ::ng-deep .mat-mdc-raised-button.download-btn .mat-mdc-button-persistent-ripple {
+      background: transparent !important;
+    }
+
+    /* Force override any remaining Material Design button styles */
+    .invoice-actions ::ng-deep .mat-mdc-raised-button.download-btn,
+    .invoice-actions ::ng-deep .mat-mdc-raised-button.download-btn * {
+      color: #00bcd4 !important;
+      -webkit-text-fill-color: #00bcd4 !important;
+    }
+
+    /* Maximum specificity override for download button */
+    .invoice-container .invoice-content .invoice-card .invoice-actions ::ng-deep .mat-mdc-raised-button.download-btn {
+      background: transparent !important;
+      color: #00bcd4 !important;
+      -webkit-text-fill-color: #00bcd4 !important;
+      border: 2px solid #00bcd4 !important;
+      border-radius: 12px !important;
+      padding: 16px 32px !important;
+      font-size: 1.1rem !important;
+      font-weight: 600 !important;
+      box-shadow: 0 8px 32px rgba(0, 188, 212, 0.2) !important;
+      transition: all 0.3s ease !important;
+      text-transform: none !important;
+      letter-spacing: normal !important;
+      /* Force override any remaining Material Design styles */
+      --mdc-filled-button-container-color: transparent !important;
+      --mdc-filled-button-label-text-color: #00bcd4 !important;
+      --mdc-filled-button-container-elevation: 0 !important;
+      --mdc-filled-button-container-shadow-color: transparent !important;
+      --mdc-filled-button-container-shape: 12px !important;
+    }
+
+    .invoice-container .invoice-content .invoice-card .invoice-actions ::ng-deep .mat-mdc-raised-button.download-btn .mdc-button__label {
+      color: #00bcd4 !important;
+      -webkit-text-fill-color: #00bcd4 !important;
+      --mdc-filled-button-label-text-color: #00bcd4 !important;
+    }
+
+    .invoice-container .invoice-content .invoice-card .invoice-actions ::ng-deep .mat-mdc-raised-button.download-btn .mdc-button {
+      background: transparent !important;
+      color: #00bcd4 !important;
+      -webkit-text-fill-color: #00bcd4 !important;
+      border: 2px solid #00bcd4 !important;
+      --mdc-filled-button-container-color: transparent !important;
+      --mdc-filled-button-label-text-color: #00bcd4 !important;
+      --mdc-filled-button-container-elevation: 0 !important;
+      --mdc-filled-button-container-shadow-color: transparent !important;
+      --mdc-filled-button-container-shape: 12px !important;
+    }
+
+    /* Target by ID for maximum specificity */
+    #download-invoice-btn {
+      background: transparent !important;
+      color: #00bcd4 !important;
+      -webkit-text-fill-color: #00bcd4 !important;
+      border: 2px solid #00bcd4 !important;
+      border-radius: 12px !important;
+      padding: 16px 32px !important;
+      font-size: 1.1rem !important;
+      font-weight: 600 !important;
+      box-shadow: 0 8px 32px rgba(0, 188, 212, 0.2) !important;
+      transition: all 0.3s ease !important;
+      text-transform: none !important;
+      letter-spacing: normal !important;
+    }
+
+    #download-invoice-btn:hover:not(:disabled) {
+      background: rgba(0, 188, 212, 0.1) !important;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(0, 188, 212, 0.3);
+    }
+
+    #download-invoice-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .loading-container {

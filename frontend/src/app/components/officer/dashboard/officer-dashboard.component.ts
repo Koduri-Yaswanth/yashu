@@ -76,9 +76,27 @@ import { NavbarComponent } from '../../shared/navbar.component';
               <mat-icon>list</mat-icon>
               <span>All Bookings</span>
             </div>
+            <div class="action-item" routerLink="/officer/invoice">
+              <mat-icon>receipt</mat-icon>
+              <span>View Invoices</span>
+            </div>
+          </div>
+          
+          <div class="action-row">
             <div class="action-item" routerLink="/officer/cancel-booking">
               <mat-icon>cancel</mat-icon>
               <span>Cancel Booking</span>
+            </div>
+          </div>
+          
+          <div class="action-row">
+            <div class="action-item" routerLink="/officer/feedback">
+              <mat-icon>feedback</mat-icon>
+              <span>Feedback</span>
+            </div>
+            <div class="action-item" routerLink="/officer/profile">
+              <mat-icon>person</mat-icon>
+              <span>Profile</span>
             </div>
           </div>
         </div>
@@ -292,15 +310,16 @@ export class OfficerDashboardComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    // Get officer user specifically
-    this.currentUser = this.authService.getCurrentUserByRole('OFFICER');
-    if (!this.currentUser) {
+    const officerUser = this.authService.getCurrentUser();
+    if (!officerUser || officerUser.role !== 'OFFICER') {
       this.router.navigate(['/login']);
+      return;
     }
+    this.currentUser = officerUser;
   }
 
   logout() {
-    this.authService.logoutByRole('OFFICER');
+    this.authService.logout();
     this.router.navigate(['/']);
   }
 }
